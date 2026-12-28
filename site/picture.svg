@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Critter Trail</title>
+  <rect width="200" height="200" rx="28" fill="#8fd3ff"/>
+  <circle cx="38" cy="38" r="20" fill="#ffe066" stroke="#f5b82e" stroke-width="4"/>
+  <path d="M0 132 Q50 96 100 126 T200 122 L200 200 L0 200 Z" fill="#7fcf86"/>
+  <path d="M0 158 Q60 136 120 156 T200 152 L200 200 L0 200 Z" fill="#58b85e"/>
+  <ellipse cx="100" cy="178" rx="50" ry="7" fill="#1d2136" opacity="0.18"/>
+  <ellipse cx="68" cy="172" rx="8" ry="5" fill="#1d2136"/><ellipse cx="132" cy="172" rx="8" ry="5" fill="#1d2136"/>
+  <path d="M48 138 A52 50 0 0 1 152 138 Q152 174 100 174 Q48 174 48 138 Z" fill="#e5484d" stroke="#1d2136" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M100 100 L100 174" stroke="#1d2136" stroke-width="4"/>
+  <circle cx="100" cy="118" r="7" fill="#1d2136"/><circle cx="78" cy="126" r="6" fill="#1d2136"/><circle cx="122" cy="126" r="6" fill="#1d2136"/>
+  <circle cx="86" cy="150" r="6" fill="#1d2136"/><circle cx="114" cy="150" r="6" fill="#1d2136"/>
+  <path d="M88 66 Q76 40 64 44" fill="none" stroke="#1d2136" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="44" r="6" fill="#1d2136"/>
+  <path d="M112 66 Q124 40 136 44" fill="none" stroke="#1d2136" stroke-width="5" stroke-linecap="round"/><circle cx="138" cy="44" r="6" fill="#1d2136"/>
+  <path d="M66 100 A34 32 0 0 1 134 100 Q134 110 100 110 Q66 110 66 100 Z" fill="#2b2f45" stroke="#1d2136" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="87" cy="86" rx="9" ry="10" fill="#fff"/><circle cx="87" cy="87" r="4.6" fill="#1d2136"/>
+  <ellipse cx="113" cy="86" rx="9" ry="10" fill="#fff"/><circle cx="113" cy="87" r="4.6" fill="#1d2136"/>
+  <path d="M91 99 Q100 107 109 99" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
