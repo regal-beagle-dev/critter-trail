@@ -3,28 +3,40 @@
 A walk along a trail of grumpy critters. Each one asks its own kind of question, and right
 answers cheer it up. Cheer a critter up on enough trails and it comes to live at your camp.
 
-- **A trail** is five critters and three courage stars. A right answer fills one of a
-  critter's hearts, and a fast one fills two. A wrong answer, or the clock running out,
-  costs a star. The trail is done when every critter is cheered up, and cut short when the
-  stars are gone.
-- **Six critters, each with a kind of question it loves:** Dotty the ladybug counts,
+- **A trail** is three critters and three courage stars. Each critter has five hearts to
+  fill: a right answer fills one, and a fast one fills two. A wrong answer, or the clock
+  running out, costs a star. The trail is done when every critter is cheered up.
+- **Out of stars is game over.** A sad little tune, a card that says so, and one way on:
+  back to camp, to try again.
+- **A critter is met side by side or face to face.** Side by side, the hero walks the path
+  to it. Face to face, the two stand up close on a rise each, the hero in the near corner.
+  A trail opens side by side, ends face to face, and tosses a coin for the ones between.
+- **Seven critters, each with a kind of question it loves:** Dotty the ladybug counts,
   Tenner the frog adds up to 10, Chip the boulder takes away within 10, Twig the little
-  tree adds up to 20, Digit the robot doubles, and Fiver the starfish knows the 5 and 10
-  times tables.
-- **The camp** is the collection. A critter cheered up on three trails becomes a friend
-  and stands by the fire. One met but not yet a friend hangs back with paw prints for the
-  trails so far, and one never met is a shape with a question mark on it.
-- **The sky changes** with every trail walked: sunny with butterflies, night with a moon,
-  stars and fireflies, and rain. Settings can keep the one a player likes best.
-- **A player who can't read yet can play.** Counting shows berries to count, the answers
-  have dots under them, the question can be read aloud, and the clock can be off.
+  tree adds up to 20, Digit the robot doubles, Starry the starfish knows the 5 and 10
+  times tables, and Split the crystal shares by 2, 5 and 10.
+- **The signpost picks the trail:** everything the player practices, or only some kinds of
+  it. A trail about taking away meets Chip, and nobody asks a sum.
+- **The camp** is the collection. A critter cheered up on three trails becomes a friend.
+  Three sit by the fire, and the book has them all: who is a friend, who has been met and
+  how many trails they have been cheered up on, and who is still a shape with a question
+  mark. Pressing one in the book brings it to the fire.
+- **The camp answers a touch.** A critter hops, the hero jumps, the fire throws sparks, and
+  the tent changes: a ridge tent, a dome, or a striped bell tent. Anywhere else it is the
+  sky's turn: butterflies and birds on a sunny day, a shooting star at night, thunder and
+  lightning in the rain.
+- **The sky changes** with every trail walked: sunny, night with a moon, stars and
+  fireflies, and rain. In the rain a cover goes up over the camp, and the hero carries an
+  umbrella on the trail. Settings can keep the sky a player likes best.
+- **A player who can't read yet can play.** Counting shows berries to count, the question
+  can be read aloud, the clock can be off, and every kind of fact has a sign of its own.
 - **Answering:** click or tap an answer, or press 1 to 4.
 - **Settings**, on every screen: sound, the sky, and how to play.
 - **"Back to the arcade"** is under every screen.
 - **Everything is on one screen**, and the picture keeps its size from the camp to the
   trail and back.
 - **Less motion for anyone who asks for it:** with the device's "reduce motion" on,
-  nothing bobs, flies or falls, and the game plays the same.
+  nothing bobs, flies, flashes or falls, and the game plays the same.
 
 ## In the arcade
 
@@ -46,15 +58,18 @@ tells every game to:
   every answer as a pick and the clock running out as time up, then the trail as passed or
   failed. It finishes `won` or `lost`, with the score and how many were right, wrong, fast
   and missed.
-- **The camp is the save:** how many trails each critter has been cheered up on, and how
-  many trails there have been. It is saved after every trail and follows the player to
-  another computer.
+- **The camp is the save:** how many trails each critter has been cheered up on, how many
+  trails there have been, the tent, who sits by the fire, and the kinds of fact the last
+  trail was about. It is saved after every trail, and a moment after a change at the camp,
+  and it follows the player to another computer.
 - **Stop** ends the session and goes back to "Who is playing?". So does half an hour with
   no key press, click or tap.
 - **It says what a grown-up can adjust**, in `arcade.json`: how many critters are on a
-  trail, how many right answers cheer one up, how many trails make a friend, and how long
-  there is to answer. Each can be set for everyone or for one player. Settings links to
-  `/grown-ups#critter-trail`, the arcade's page for it.
+  trail (1 to 8), how many right answers cheer one up (2 to 10), how many courage stars
+  there are (1 to 6), how many trails make a friend, how long there is to answer, and
+  whether critters are met face to face sometimes, always or never. Each can be set for
+  everyone or for one player. Settings links to `/grown-ups#critter-trail`, the arcade's
+  page for it.
 - **It is light or dark with the rest of the arcade.** The meadow has its own sky.
 
 Anywhere else there is no `/jamma.js`. The game then skips the menu and plays with a
@@ -68,9 +83,9 @@ reuses one and a new release reaches everyone the next time they open the game.
 
 | Path                     | What it is                                                         |
 | ------------------------ | ------------------------------------------------------------------ |
-| `site/js/cast.js`        | The critters, and the kind of question each one loves              |
-| `site/js/trail.js`       | The rules of a trail: who is met, cheer, courage, score            |
-| `site/js/camp.js`        | The save: who has been cheered up, and who is a friend             |
+| `site/js/cast.js`        | The critters, what each loves, and a trail about some kinds only   |
+| `site/js/trail.js`       | The rules of a trail: who is met and how, cheer, courage, score    |
+| `site/js/camp.js`        | The save: friends, the tent, and who sits by the fire              |
 | `site/js/sky.js`         | Which sky is out                                                   |
 | `site/js/settings.js`    | A player's choices, and the rules a grown-up set                   |
 | `site/js/facts.js`       | Questions for when there is no arcade to ask                       |
@@ -78,10 +93,12 @@ reuses one and a new release reaches everyone the next time they open the game.
 | `site/js/sounds.js`      | The sounds, made from plain tones                                  |
 | `site/js/art/`           | Every picture, drawn in code: critters, the meadow, the camp       |
 | `site/js/stage.js`       | Everything that is drawn and everything that moves                 |
+| `site/js/menus.js`       | The book of critters, and the signpost where a trail is picked     |
 | `site/js/main.js`        | The screens, and everything said to the arcade                     |
 
 A new critter is a drawing in `site/js/art/critters.js`, in four moods, and a line in
-`site/js/cast.js`. The tests check that every critter in the cast has its pictures.
+`site/js/cast.js`. The tests check that every critter in the cast has its pictures, and
+that no name on the page means two things.
 
 ## Run it
 

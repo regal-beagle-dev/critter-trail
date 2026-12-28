@@ -7,9 +7,12 @@ import { berry, grumble, heart, paw, standIn, star, wordmark } from './art/bits.
 import { critterPicture, critterShadow } from './art/critters.js';
 import {
   asBackground,
+  bird,
+  bolt,
   butterfly,
   campfire,
   cloud,
+  cover,
   farHills,
   ground,
   moon,
@@ -17,6 +20,7 @@ import {
   rain,
   sun,
   tent,
+  umbrella,
 } from './art/scene.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -29,6 +33,8 @@ const WALK_MS = 1500;
 const STEP_MS = 210;
 
 const CONFETTI = ['#ff6b9a', '#ffc93c', '#2fb170', '#4dabf7', '#b197fc', '#ff922b'];
+const WINGS = ['#ff8fa3', '#ffd43b', '#b197fc', '#74c0fc', '#ffa94d'];
+const FEATHERS = ['#4dabf7', '#ff8787', '#ffd43b'];
 const BUTTERFLIES = [
   ['#ff8fa3', 28, 30, 17],
   ['#ffd43b', 4, 38, 23],
@@ -60,12 +66,14 @@ export class Stage {
   // skies. Only the sky that is out is seen.
   dress() {
     this.find('.strip.far').style.backgroundImage = asBackground(farHills());
-    this.find('.strip.near').style.backgroundImage = asBackground(nearHills());
+    // The oaks sway by the picture's own clock, so one that is to hold still is drawn still.
+    this.find('.strip.near').style.backgroundImage = asBackground(nearHills(this.calm));
     this.find('.strip.ground').style.backgroundImage = asBackground(ground());
     this.find('.sun').innerHTML = sun();
     this.find('.moon').innerHTML = moon();
     for (const each of this.main.querySelectorAll('.cloud')) each.innerHTML = cloud();
     this.find('.tent').innerHTML = tent();
+    this.find('.cover').innerHTML = cover();
     this.find('.fire').innerHTML = campfire();
     this.find('.title').innerHTML = wordmark();
 
@@ -91,14 +99,14 @@ export class Stage {
       )
       .join('');
 
-    this.find('.rain').innerHTML = `<div class="sheet back"></div><div class="sheet"></div>${scatter(12, 3)
+    this.find('.rain').innerHTML = `<div class="pour back"></div><div class="pour"></div>${scatter(12, 3)
       .map(
         ([x, y, late]) =>
           `<i class="splash" style="left: ${fixed(x * 96)}%; bottom: ${fixed(2 + y * 26)}%; animation-delay: ${fixed(-late * 1.1)}s"></i>`,
       )
       .join('')}`;
-    for (const sheet of this.main.querySelectorAll('.rain .sheet')) {
-      sheet.style.backgroundImage = asBackground(rain());
+    for (const pour of this.main.querySelectorAll('.rain .pour')) {
+      pour.style.backgroundImage = asBackground(rain());
     }
 
     // The flames change shape by the picture's own clock, which a style sheet can't stop.
@@ -114,12 +122,25 @@ export class Stage {
     this.find('.stage').dataset.sky = sky;
   }
 
-  /** Who walks the trail: the player's own picture, or a stand-in. */
+  /** Who walks the trail: the player's own picture, or a stand-in, with an umbrella for rain. */
   hero(picture) {
     const walker = this.find('.walker');
     walker.replaceChildren();
     if (picture) walker.append(picture);
     else walker.innerHTML = standIn();
+    walker.insertAdjacentHTML('beforeend', umbrella());
+  }
+
+  /** Pitches the camp's tent. A tent just changed lands with a little bounce. */
+  pitch(kind, changed = false) {
+    const pitched = this.find('.tent');
+    pitched.innerHTML = tent(kind);
+    if (changed) this.bounce(pitched, 'lift', 450);
+  }
+
+  /** How the hero and a critter stand: 'side' by side on the path, or 'face' to face, up close. */
+  formation(kind) {
+    this.find('.stage').dataset.formation = kind;
   }
 
   /** The count on top: courage stars left, and how far along the trail this is. */
@@ -181,6 +202,8 @@ export class Stage {
   hearts(full, of, fresh = 0) {
     const cheer = this.find('.cheer');
     cheer.innerHTML = heart().repeat(of);
+    // More than five go in two rows, smaller, so they still fit over a critter's head.
+    cheer.classList.toggle('many', of > 5);
     [...cheer.children].forEach((each, at) => {
       each.classList.toggle('full', at < full);
       each.classList.toggle('pop', at < full && at >= full - fresh);
@@ -226,7 +249,7 @@ export class Stage {
   cheer(full, of, fresh) {
     this.hearts(full, of, fresh);
     this.mood(full >= of ? 'happy' : 'warming');
-    this.bounce(this.find('.hero'), 'cheering', 1100);
+    this.jump();
     const [x, y] = this.where(this.find('.critter-here'), 0.5, 0.3);
     this.sparks(x, y, fresh > 1 ? 16 : 8, ['#ff6b9a', '#ffc93c', '#fff']);
     for (let at = 0; at < (fresh > 1 ? 4 : 2); at += 1) {
@@ -271,6 +294,21 @@ export class Stage {
   /** The hero takes a knock: a wrong answer, or the clock running out. */
   flinch() {
     this.bounce(this.find('.hero'), 'flinch', 450);
+  }
+
+  /** The hero jumps for joy. */
+  jump() {
+    this.bounce(this.find('.hero'), 'cheering', 1100);
+  }
+
+  /** The hero hangs their head when a trail is lost, and lifts it again at camp. */
+  slump(down) {
+    this.find('.hero').classList.toggle('down', down);
+  }
+
+  /** Puts up the card that says a trail is over, or takes it down. */
+  over(up) {
+    this.find('.lost').hidden = !up;
   }
 
   bounce(element, name, ms) {
@@ -354,6 +392,31 @@ export class Stage {
     }
     behind.remove();
     hero.classList.remove('walking');
+  }
+
+  /**
+   * A cut to the next meeting, for when it isn't a walk away: the picture flashes, `change`
+   * sets up what comes next while nothing can be seen, and the two of them slide in.
+   */
+  async cut(change) {
+    if (this.calm) {
+      change();
+      return;
+    }
+    const flash = this.find('.flash');
+    const hero = this.find('.hero');
+    const spot = this.find('.spot');
+    await flash.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-in', fill: 'forwards' })
+      .finished;
+    change();
+    const sliding = { duration: 520, easing: 'cubic-bezier(.2,.9,.3,1.15)', fill: 'backwards' };
+    await Promise.all([
+      flash.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-out', fill: 'forwards' })
+        .finished,
+      hero.animate([{ translate: '-60cqw 0' }, { translate: '0 0' }], sliding).finished,
+      spot.animate([{ translate: '60cqw 0' }, { translate: '0 0' }], sliding).finished,
+    ]);
+    this.dust(...this.where(spot, 0.5, 0.97), 4);
   }
 
   /** Says something big across the picture for a moment. */
@@ -451,29 +514,20 @@ export class Stage {
   }
 
   /**
-   * The critters there are, gathered. A friend is in full color with its name. One cheered
-   * up on a trail but not yet a friend hangs back, with paw prints for the trails so far.
-   * One never met is only a shape. Friends stand in front, and when there are many the rest
-   * stand in a row behind.
+   * The critters gathered, in a row. A friend is in full color with its name. One cheered
+   * up on a trail but not yet a friend is paler, with paw prints for the trails so far.
+   * One never met is only a shape.
    */
-  friends(list, rows = list.length > 4 ? 2 : 1) {
-    const standing = ({ friend, met }) => (friend ? 0 : met ? 1 : 2);
-    const sorted = [...list].sort((one, other) => standing(one) - standing(other));
-    const inFront = Math.ceil(sorted.length / rows);
+  friends(list) {
     const gathered = this.find('.friends');
-    gathered.style.setProperty('--columns', inFront * 2 + (rows > 1 ? 1 : 0));
-
+    gathered.style.setProperty('--columns', Math.max(1, list.length));
     gathered.replaceChildren(
-      ...sorted.map((each, at) => {
-        const { critter, friend, met, paws, of, fresh, isNew } = each;
-        const front = at < inFront;
+      ...list.map(({ critter, friend, met, paws, of, fresh, isNew }, at) => {
         const one = document.createElement('div');
-        one.className = `friend ${['pal', 'shy', 'stranger'][standing(each)]} ${front ? 'front' : 'back'}`;
+        one.className = `friend ${friend ? 'pal' : met ? 'shy' : 'stranger'}`;
         one.classList.toggle('new', Boolean(isNew));
         one.style.setProperty('--at', at);
-        // The back row stands half a place along, so its faces show between the front's.
-        one.style.gridColumn = `${front ? at * 2 + 1 : (at - inFront) * 2 + 2} / span 2`;
-        one.style.gridRow = 1;
+        one.dataset.critter = critter.id;
         one.setAttribute('role', 'img');
 
         if (!friend && !met) {
@@ -490,19 +544,129 @@ export class Stage {
         tag.append(called);
         one.setAttribute('aria-label', `${critter.name}, a friend`);
         if (!friend && of) {
-          const prints = document.createElement('div');
-          prints.className = 'paws';
-          prints.innerHTML = paw().repeat(of);
-          [...prints.children].forEach((print, nth) => {
-            print.classList.toggle('done', nth < paws);
-            print.classList.toggle('new', Boolean(fresh) && nth === paws - 1);
-          });
-          tag.append(prints);
+          tag.append(this.prints(paws, of, fresh));
           one.setAttribute('aria-label', `${critter.name}, cheered up on ${paws} of ${of} trails`);
         }
         one.append(tag);
         return one;
       }),
     );
+  }
+
+  /** Paw prints for the trails a critter has been cheered up on, of as many as it takes. */
+  prints(paws, of, fresh = false) {
+    const prints = document.createElement('div');
+    prints.className = 'paws';
+    prints.innerHTML = paw().repeat(of);
+    [...prints.children].forEach((print, nth) => {
+      print.classList.toggle('done', nth < paws);
+      print.classList.toggle('new', Boolean(fresh) && nth === paws - 1);
+    });
+    return prints;
+  }
+
+  // What the camp does when it is touched. Each takes the place touched, as shares of the
+  // picture's size.
+
+  /** A critter by the fire that was touched hops, and a heart comes off it. */
+  perk(friend) {
+    this.bounce(friend, 'poked', 1000);
+    const floating = document.createElement('b');
+    floating.className = 'floating';
+    floating.innerHTML = heart();
+    this.fly(
+      floating,
+      ...this.where(friend, 0.5, 0.25),
+      [
+        { transform: 'translate(-50%, -50%) scale(0.3)', opacity: 0 },
+        { transform: 'translate(-50%, -110%) scale(1)', opacity: 1, offset: 0.25 },
+        { transform: 'translate(-50%, -330%) scale(0.8)', opacity: 0 },
+      ],
+      { duration: 1000, easing: 'ease-out' },
+    );
+  }
+
+  /** The fire, poked, throws up sparks. */
+  stoke() {
+    this.sparks(...this.where(this.find('.fire'), 0.5, 0.45), 12, ['#ffd43b', '#ff922b', '#fff3bf']);
+  }
+
+  /** Butterflies come out from under a finger and flutter off. */
+  flutter(x, y) {
+    for (let at = 0; at < 3; at += 1) {
+      const flit = document.createElement('b');
+      flit.className = 'flit';
+      flit.innerHTML = butterfly(WINGS[Math.floor(Math.random() * WINGS.length)]);
+      const across = (at - 1) * 14 + (Math.random() - 0.5) * 8;
+      const up = 22 + Math.random() * 14;
+      this.fly(
+        flit,
+        x,
+        y,
+        [
+          { transform: 'translate(-50%, -50%) scale(0.2) rotate(0deg)', opacity: 0 },
+          { transform: `translate(calc(-50% + ${across * 0.3}cqh), calc(-50% - ${up * 0.3}cqh)) scale(1) rotate(${across}deg)`, opacity: 1, offset: 0.2 },
+          { transform: `translate(calc(-50% + ${across * 0.5}cqh), calc(-50% - ${up * 0.55}cqh)) scale(1) rotate(${-across}deg)`, opacity: 1, offset: 0.5 },
+          { transform: `translate(calc(-50% + ${across * 1.2}cqh), calc(-50% - ${up}cqh)) scale(0.9) rotate(${across}deg)`, opacity: 1, offset: 0.85 },
+          { transform: `translate(calc(-50% + ${across * 1.5}cqh), calc(-50% - ${up * 1.25}cqh)) scale(0.7)`, opacity: 0 },
+        ],
+        { duration: 1900 + Math.random() * 600, delay: at * 90, easing: 'ease-out', fill: 'backwards' },
+      );
+    }
+  }
+
+  /** A few birds cross the sky at the height it was touched. */
+  flock(y) {
+    const eastward = Math.random() < 0.5;
+    for (let at = 0; at < 3; at += 1) {
+      const fowl = document.createElement('b');
+      fowl.className = 'fowl';
+      fowl.innerHTML = bird(FEATHERS[at % FEATHERS.length]);
+      const turned = eastward ? 1 : -1;
+      const dip = 3 + Math.random() * 4;
+      this.fly(
+        fowl,
+        eastward ? -8 : 108,
+        y + (at - 1) * 5,
+        [
+          { transform: `translate(-50%, -50%) scaleX(${turned})` },
+          { transform: `translate(calc(-50% + ${turned * 58}cqw), calc(-50% - ${dip}cqh)) scaleX(${turned})`, offset: 0.5 },
+          { transform: `translate(calc(-50% + ${turned * 118}cqw), -50%) scaleX(${turned})` },
+        ],
+        { duration: 2300 + at * 260, delay: at * 170, easing: 'linear', fill: 'backwards' },
+      );
+    }
+  }
+
+  /** Lightning comes down where the sky was touched, and the whole picture lights up. */
+  thunder(x) {
+    const fork = document.createElement('b');
+    fork.className = 'fork';
+    fork.innerHTML = bolt();
+    this.fly(fork, x, 0, [{ opacity: 1 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], { duration: 420 });
+    if (this.calm) return;
+    this.find('.flash').animate(
+      [{ opacity: 0 }, { opacity: 0.55 }, { opacity: 0.1 }, { opacity: 0.45 }, { opacity: 0 }],
+      { duration: 520, easing: 'ease-out' },
+    );
+  }
+
+  /** A shooting star crosses the place that was touched, and leaves a twinkle there. */
+  shoot(x, y) {
+    const streak = document.createElement('b');
+    streak.className = 'streak';
+    this.fly(
+      streak,
+      x,
+      y,
+      [
+        { transform: 'translate(calc(-50% + 40cqh), calc(-50% - 18cqh)) rotate(-24deg)', opacity: 0 },
+        { transform: 'translate(calc(-50% + 26cqh), calc(-50% - 12cqh)) rotate(-24deg)', opacity: 1, offset: 0.2 },
+        { transform: 'translate(-50%, -50%) rotate(-24deg)', opacity: 1, offset: 0.6 },
+        { transform: 'translate(calc(-50% - 26cqh), calc(-50% + 12cqh)) rotate(-24deg)', opacity: 0 },
+      ],
+      { duration: 700, easing: 'ease-in' },
+    );
+    setTimeout(() => this.sparks(x, y, 7, ['#fff', '#fff3bf', '#ffe066']), 380);
   }
 }

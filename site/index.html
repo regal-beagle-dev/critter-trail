@@ -32,6 +32,7 @@
       <div class="tint night"></div>
       <div class="tint rainy"></div>
       <div class="title"></div>
+      <div class="cover"></div>
       <div class="fire"></div>
       <div class="friends"></div>
       <div class="hero"><div class="walker"></div></div>
@@ -52,7 +53,13 @@
         <div class="clock" hidden><span></span></div>
       </div>
       <p class="banner" role="status"></p>
+      <div class="flash" aria-hidden="true"></div>
       <div class="sparks" aria-hidden="true"></div>
+      <div class="lost" role="alertdialog" aria-labelledby="lost-title" aria-describedby="lost-words" hidden>
+        <h2 id="lost-title">Game over</h2>
+        <p id="lost-words">Try again from the camp.</p>
+        <button type="button" class="to-camp big">Back to camp</button>
+      </div>
     </div>
 
     <section class="menu">
@@ -67,7 +74,10 @@
 
     <section class="camp">
       <p class="who"></p>
-      <button type="button" class="go big">Go on a trail</button>
+      <div class="row">
+        <button type="button" class="go big">Go on a trail</button>
+        <button type="button" class="critters">Critters</button>
+      </div>
     </section>
 
     <section class="trail">
@@ -111,13 +121,34 @@
     <dl class="keys">
       <div><dt>Answer right</dt><dd>The critter cheers up</dd></div>
       <div><dt>Answer fast</dt><dd>It cheers up twice as much</dd></div>
+      <div><dt>Fill its hearts</dt><dd>And on to the next critter</dd></div>
       <div><dt>A wrong answer</dt><dd>Costs a courage star</dd></div>
       <div><dt class="trails-it-takes">3 trails</dt><dd>And a critter is your friend</dd></div>
       <div><dt>Keys 1 to 4</dt><dd>Pick an answer</dd></div>
+      <div><dt>At the camp</dt><dd>Tap things and see</dd></div>
     </dl>
 
     <a class="grown-ups" href="/grown-ups#critter-trail" hidden>For grown-ups</a>
     <button type="button" class="done-settings big">Done</button>
+  </dialog>
+
+  <dialog class="sheet signpost" aria-labelledby="signpost-title">
+    <h2 id="signpost-title">Which trail?</h2>
+    <button type="button" class="everything">Everything</button>
+    <div class="kinds" role="group" aria-label="Or just some"></div>
+    <div class="meets" role="img"></div>
+    <div class="row">
+      <button type="button" class="start big">Go!</button>
+      <button type="button" class="not-now">Not now</button>
+    </div>
+  </dialog>
+
+  <dialog class="sheet book" aria-labelledby="book-title">
+    <h2 id="book-title">Critters</h2>
+    <p class="count"></p>
+    <div class="pages"></div>
+    <p class="hint">Tap a critter you have met to bring it to the fire.</p>
+    <button type="button" class="shut big">Done</button>
   </dialog>
 </body>
 </html>

@@ -1,7 +1,8 @@
-import { afterTrail, isFriend, pawsFor, readCamp } from './camp.js';
-import { CRITTERS, questionFrom, readyFor } from './cast.js';
+import { afterTrail, bringToFire, byTheFire, isFriend, nextTent, pawsFor, readCamp } from './camp.js';
+import { CRITTERS, practicing, pressKind, questionFrom, readyFor, SIGNS } from './cast.js';
 import { Clock } from './clock.js';
 import { localMath } from './facts.js';
+import { fillBook, fillSignpost } from './menus.js';
 import { keepSky, keepSound, rulesFrom, skyChosen, soundOn } from './settings.js';
 import { skyFor } from './sky.js';
 import { Sounds } from './sounds.js';
@@ -28,11 +29,19 @@ const PLACE = 'meadow';
 const AFTER_RIGHT_MS = 850;
 const AFTER_MISS_MS = 1400;
 
+// How long the camp waits after a change before it is saved, so a tent tried on five times
+// is saved once.
+const KEEP_AFTER_MS = 1500;
+// The camp answers a touch this often and no more, so a drumming finger isn't a storm.
+const POKE_EVERY_MS = 160;
+
 let player;
 let math = localMath();
 let rules = rulesFrom();
 let camp = readCamp(null);
 let trail;
+// The player's facts, kept to the kinds they picked for the trail being walked.
+let trailMath = math;
 let run;
 let asked;
 let question;
@@ -55,18 +64,47 @@ async function learn() {
     rules.toBefriend === 1 ? '1 trail' : `${rules.toBefriend} trails`;
 }
 
-// The camp's critters, as the stage draws them. `cheered` are the ones cheered up on the
+// The camp is the save. A change made at the camp is saved a moment later, and at once
+// when the player leaves it.
+let keeping;
+function keepSoon() {
+  clearTimeout(keeping);
+  keeping = setTimeout(keepNow, KEEP_AFTER_MS);
+}
+function keepNow() {
+  if (keeping === undefined) return;
+  clearTimeout(keeping);
+  keeping = undefined;
+  jamma?.save(camp);
+}
+
+// One critter as the camp and the book show it. `cheered` are the ones cheered up on the
 // trail just walked, and `befriended` the ones that became friends on it.
-function campfolk(cheered = [], befriended = []) {
-  return CRITTERS.map((critter) => ({
-    critter,
-    friend: isFriend(camp, critter.id, rules.toBefriend),
-    met: pawsFor(camp, critter.id, rules.toBefriend) > 0,
-    paws: pawsFor(camp, critter.id, rules.toBefriend),
-    of: rules.toBefriend,
-    fresh: cheered.includes(critter.id),
-    isNew: befriended.includes(critter.id),
-  }));
+const about = (critter, cheered = [], befriended = []) => ({
+  critter,
+  friend: isFriend(camp, critter.id, rules.toBefriend),
+  met: pawsFor(camp, critter.id, rules.toBefriend) > 0,
+  paws: pawsFor(camp, critter.id, rules.toBefriend),
+  of: rules.toBefriend,
+  fresh: cheered.includes(critter.id),
+  isNew: befriended.includes(critter.id),
+});
+
+// Every critter, the ones this player is ready to meet first. So a camp with places left
+// by the fire shows who is out there to find.
+function everyone() {
+  const ready = readyFor(math);
+  return [...ready, ...CRITTERS.filter((each) => !ready.includes(each))];
+}
+
+// Who sits by the fire.
+function fireside() {
+  const ids = byTheFire(
+    camp,
+    everyone().map((each) => each.id),
+    rules.toBefriend,
+  );
+  return ids.map((id) => CRITTERS.find((each) => each.id === id));
 }
 
 // The sky over this camp: the player's pick, or the one its trails have turned it to.
@@ -77,7 +115,11 @@ function showSky() {
 function showCamp() {
   clock.stop();
   showSky();
-  stage.friends(campfolk());
+  stage.over(false);
+  stage.slump(false);
+  stage.formation('side');
+  stage.pitch(camp.tent);
+  stage.friends(fireside().map((critter) => about(critter)));
   find('.who').textContent = player ? `${player.nickname}’s camp` : 'Your camp';
   stage.show('camp');
   find('.go').focus({ preventScroll: true });
@@ -87,63 +129,122 @@ function showHud() {
   stage.hud(trail.stars, trail.rules.stars, trail.number, trail.length);
 }
 
+// The book: every critter there is, and a way to bring one to the fire.
+const book = document.querySelector('.book');
+function showBook() {
+  const byFire = fireside();
+  fillBook(
+    book,
+    everyone().map((critter) => ({
+      ...about(critter),
+      byFire: byFire.includes(critter),
+      sign: SIGNS[critter.skill],
+    })),
+    (id) => {
+      const before = camp;
+      camp = bringToFire(
+        camp,
+        id,
+        everyone().map((each) => each.id),
+        rules.toBefriend,
+      );
+      if (camp === before) return;
+      sounds.play('poke');
+      keepSoon();
+      stage.friends(fireside().map((critter) => about(critter)));
+      showBook();
+    },
+  );
+  if (!book.open) book.showModal();
+}
+
+// The signpost: a trail about everything the player practices, or only some kinds of it.
+// A player who practices one kind has nothing to pick, and goes straight on.
+const signpost = document.querySelector('.signpost');
+let picking = [];
+function showSignpost() {
+  const kinds = math.skills ?? [];
+  fillSignpost(signpost, kinds, picking, readyFor(practicing(math, picking)), (skill) => {
+    sounds.play('tap');
+    picking = skill
+      ? pressKind(
+          picking,
+          skill,
+          kinds.map((each) => each.skill),
+        )
+      : [];
+    showSignpost();
+  });
+  if (!signpost.open) signpost.showModal();
+}
+
+function pickTrail() {
+  sounds.play('tap');
+  const kinds = (math.skills ?? []).map((each) => each.skill);
+  if (kinds.length < 2) {
+    startTrail();
+    return;
+  }
+  picking = camp.practice.filter((each) => kinds.includes(each));
+  showSignpost();
+  signpost.querySelector('.start').focus({ preventScroll: true });
+}
+
 async function startTrail() {
   busy = true;
-  sounds.play('tap');
+  keepNow();
   // Not waited for: this trail goes by what is known, and the next by the newest.
   learn();
-  trail = new Trail(readyFor(math), rules);
+  trailMath = practicing(math, camp.practice);
+  trail = new Trail(readyFor(trailMath), rules);
   run = jamma?.start({ version: VERSION });
   run?.level(PLACE, 'started');
+  stage.over(false);
+  stage.slump(false);
+  stage.formation(trail.formation);
   stage.meet(trail.critter, trail.rules.cheers);
   showHud();
   stage.hush();
   find('.answers').replaceChildren();
   stage.show('trail');
-  sounds.play('hops');
-  await stage.enter();
+  if (trail.formation === 'side') {
+    sounds.play('hops');
+    await stage.enter();
+  } else {
+    sounds.play('whoosh');
+    await stage.cut(() => {});
+  }
   ask();
 }
 
 function ask() {
-  asked = questionFrom(trail.critter, math);
+  asked = questionFrom(trail.critter, trailMath);
   if (!asked) {
     finish();
     return;
   }
   // A player with the clock off has all the time they need, and the arcade is told no time.
-  const timed = math.clock !== false;
+  const timed = trailMath.clock !== false;
   question = run?.ask(timed ? { ...asked, seconds: rules.seconds } : asked);
   stage.ask(asked);
   stage.timed(timed);
   offer(asked);
   sounds.play('ask');
-  math.say?.(asked);
+  trailMath.say?.(asked);
   if (timed) clock.start(rules.seconds);
   else clock.stop();
   busy = false;
 }
 
-// The answers, as big buttons. A player still learning their numbers gets dots under each
-// one small enough to count.
-function offer({ choices, skill }) {
-  const dotted = skill === 'math.count' || math.aloud === true;
+// The answers, as big buttons, dealt out one after another.
+function offer({ choices }) {
   find('.answers').replaceChildren(
     ...choices.map((choice, at) => {
       const button = document.createElement('button');
       button.type = 'button';
       button.dataset.choice = choice;
       button.style.setProperty('--at', at);
-      const number = document.createElement('span');
-      number.textContent = choice;
-      button.append(number);
-      if (dotted && Number(choice) >= 1 && Number(choice) <= 10) {
-        const dots = document.createElement('span');
-        dots.className = 'dots';
-        dots.setAttribute('aria-hidden', 'true');
-        dots.innerHTML = '<i></i>'.repeat(Number(choice));
-        button.append(dots);
-      }
+      button.textContent = choice;
       button.addEventListener('click', () => pick(choice, button));
       return button;
     }),
@@ -189,9 +290,10 @@ async function pick(choice, button) {
   await cheeredUp();
 }
 
-// The critter is all the way cheered up: a moment of joy, then on along the trail.
+// The critter is all the way cheered up: a moment of joy, then on to the next. Two met side
+// by side are a walk apart. Any other pair is a cut, since the picture changes its shape.
 async function cheeredUp() {
-  const { critter } = trail;
+  const { critter, formation: was } = trail;
   stage.mood('joy');
   stage.confetti();
   sounds.play('cheer');
@@ -203,9 +305,18 @@ async function cheeredUp() {
     finish();
     return;
   }
-  stage.meet(trail.critter, trail.rules.cheers);
-  showHud();
-  await stage.walk(left, () => sounds.play('step'));
+  const next = () => {
+    stage.formation(trail.formation);
+    stage.meet(trail.critter, trail.rules.cheers);
+    showHud();
+  };
+  if (was === 'side' && trail.formation === 'side') {
+    next();
+    await stage.walk(left, () => sounds.play('step'));
+  } else {
+    sounds.play('whoosh');
+    await stage.cut(next);
+  }
   ask();
 }
 
@@ -240,16 +351,33 @@ async function finish() {
   const after = afterTrail(camp, trail.cheered, rules.toBefriend);
   camp = after.camp;
   // The camp is the save: the arcade keeps it, and it follows the player.
+  clearTimeout(keeping);
+  keeping = undefined;
   jamma?.save(camp);
-
-  const won = outcome === 'won';
-  const names = after.befriended.map((id) => CRITTERS.find((each) => each.id === id).name);
-  find('.result').textContent = won ? 'Trail done!' : 'Time for a rest';
-  find('.tally').textContent = `${stats.cheered} of ${trail.length} critters cheered up, with ${stats.right} right answers.`;
   find('.answers').replaceChildren();
+
+  if (outcome !== 'won') {
+    // Out of courage: the trail stays on the picture, and the only way on is back to camp.
+    sounds.play('lost');
+    stage.slump(true);
+    stage.over(true);
+    find('.to-camp').focus({ preventScroll: true });
+    busy = false;
+    return;
+  }
+
+  const names = after.befriended.map((id) => CRITTERS.find((each) => each.id === id).name);
+  find('.result').textContent = 'Trail done!';
+  find('.tally').textContent = `${stats.cheered} critters cheered up, with ${stats.right} right answers.`;
   // A trail walked is time gone by: back at camp the sky has changed.
   showSky();
-  stage.friends(campfolk(trail.cheered, after.befriended));
+  stage.formation('side');
+  stage.pitch(camp.tent);
+  // By the fire for now: whoever was on the trail, new friends first.
+  const met = [...new Set(trail.met)].sort(
+    (one, other) => after.befriended.includes(other.id) - after.befriended.includes(one.id),
+  );
+  stage.friends(met.slice(0, 3).map((critter) => about(critter, trail.cheered, after.befriended)));
   stage.show('done');
   find('.again').focus({ preventScroll: true });
 
@@ -258,8 +386,8 @@ async function finish() {
     stage.confetti();
     await stage.banner(`New friend: ${names.join(' and ')}!`, 2400);
   } else {
-    sounds.play(won ? 'cheer' : 'rest');
-    if (won) stage.confetti();
+    sounds.play('cheer');
+    stage.confetti();
   }
   busy = false;
 }
@@ -269,10 +397,10 @@ async function whoIsPlaying() {
   run = undefined;
   clock.stop();
   stage.sky('sunny');
-  stage.friends(
-    CRITTERS.map((critter) => ({ critter, friend: true })),
-    1,
-  );
+  stage.over(false);
+  stage.slump(false);
+  stage.formation('side');
+  stage.friends(CRITTERS.map((critter) => ({ critter, friend: true })));
   stage.show('menu');
 
   const players = await jamma.players();
@@ -319,11 +447,82 @@ async function pictureOf(who) {
   }
 }
 
-find('.go').addEventListener('click', startTrail);
-find('.again').addEventListener('click', startTrail);
-find('.home').addEventListener('click', () => {
+// The camp answers a touch. The things in it each do their own trick, and anywhere else
+// it is the sky's: butterflies and birds by day, a shooting star at night, thunder in rain.
+let poked = 0;
+function poke(event) {
+  const screen = main.dataset.screen;
+  if ((screen !== 'camp' && screen !== 'done') || event.target.closest('.lost')) return;
+  if (event.timeStamp - poked < POKE_EVERY_MS) return;
+  poked = event.timeStamp;
+
+  const friend = event.target.closest('.friend');
+  if (friend) {
+    stage.perk(friend);
+    sounds.play('poke');
+    return;
+  }
+  if (event.target.closest('.hero')) {
+    stage.jump();
+    sounds.play('right');
+    return;
+  }
+  if (event.target.closest('.fire')) {
+    stage.stoke();
+    sounds.play('crackle');
+    return;
+  }
+  if (event.target.closest('.tent')) {
+    camp = nextTent(camp);
+    stage.pitch(camp.tent, true);
+    sounds.play('pitch');
+    keepSoon();
+    return;
+  }
+
+  const picture = find('.stage').getBoundingClientRect();
+  const x = ((event.clientX - picture.left) / picture.width) * 100;
+  const y = ((event.clientY - picture.top) / picture.height) * 100;
+  const sky = find('.stage').dataset.sky;
+  if (sky === 'night') {
+    stage.shoot(x, Math.min(y, 34));
+    sounds.play('twinkle');
+  } else if (sky === 'rainy') {
+    stage.thunder(x);
+    sounds.play('thunder');
+  } else if (y < 42) {
+    stage.flock(y);
+    sounds.play('chirp');
+  } else {
+    stage.flutter(x, y);
+    sounds.play('flutter');
+  }
+}
+find('.stage').addEventListener('pointerdown', poke);
+
+find('.go').addEventListener('click', pickTrail);
+find('.critters').addEventListener('click', () => {
   sounds.play('tap');
-  showCamp();
+  showBook();
+});
+find('.again').addEventListener('click', () => {
+  sounds.play('tap');
+  startTrail();
+});
+for (const back of [find('.home'), find('.to-camp')]) {
+  back.addEventListener('click', () => {
+    sounds.play('tap');
+    showCamp();
+  });
+}
+
+book.querySelector('.shut').addEventListener('click', () => book.close());
+signpost.querySelector('.not-now').addEventListener('click', () => signpost.close());
+signpost.querySelector('.start').addEventListener('click', () => {
+  camp = { ...camp, practice: picking };
+  keepSoon();
+  signpost.close();
+  startTrail();
 });
 
 // The number keys pick an answer, counted from the left.
@@ -333,8 +532,8 @@ addEventListener('keydown', (event) => {
   if (button) button.click();
 });
 
-// Settings: sound, how to play, and the way to the grown-ups' page. The clock holds still
-// while they are open, and while the page is out of sight.
+// Settings: sound, the sky, how to play, and the way to the grown-ups' page. The clock
+// holds still while they are open, and while the page is out of sight.
 const settings = document.querySelector('.settings');
 for (const radio of settings.querySelectorAll('[name="sound"]')) {
   radio.checked = (radio.value === 'on') === sounds.on;
@@ -360,8 +559,12 @@ find('.gear').addEventListener('click', () => {
 settings.querySelector('.done-settings').addEventListener('click', () => settings.close());
 settings.addEventListener('close', () => clock.resume());
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) clock.pause();
-  else if (!settings.open) clock.resume();
+  if (document.hidden) {
+    clock.pause();
+    keepNow();
+  } else if (!settings.open) {
+    clock.resume();
+  }
 });
 
 if (jamma) {
@@ -369,6 +572,7 @@ if (jamma) {
   find('.just-play').addEventListener('click', () => enterCamp(null));
   find('.stop').hidden = false;
   find('.stop').addEventListener('click', () => {
+    keepNow();
     jamma.stop();
     whoIsPlaying();
   });
