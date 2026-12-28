@@ -1,0 +1,10 @@
+{
+  "title": "Critter Trail",
+  "picture": "picture.svg",
+  "settings": [
+    { "key": "critters-a-trail", "name": "Critters on a trail", "min": 3, "max": 8, "default": 5 },
+    { "key": "cheers-a-critter", "name": "Right answers to cheer a critter up", "min": 2, "max": 5, "default": 3 },
+    { "key": "trails-to-befriend", "name": "Trails before a critter is a friend", "min": 1, "max": 5, "default": 3 },
+    { "key": "seconds-an-answer", "name": "Seconds to answer, when the clock is on", "min": 5, "max": 60, "default": 20 }
+  ]
+}
