@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8fd3ff">
+  <title>Critter Trail</title>
+  <link rel="icon" href="picture.svg">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <main data-screen="loading">
+    <header class="hud">
+      <div class="stars" role="img" aria-label="Courage"></div>
+      <div class="steps" role="img" aria-label="Trail"></div>
+    </header>
+
+    <div class="stage" data-sky="sunny">
+      <div class="sky night"></div>
+      <div class="sky rainy"></div>
+      <div class="night-sky" aria-hidden="true"></div>
+      <div class="sun"></div>
+      <div class="moon"></div>
+      <div class="cloud one"></div>
+      <div class="cloud two"></div>
+      <div class="cloud three"></div>
+      <div class="strip far"></div>
+      <div class="strip near"></div>
+      <div class="strip ground"></div>
+      <div class="tent"></div>
+      <div class="tint night"></div>
+      <div class="tint rainy"></div>
+      <div class="title"></div>
+      <div class="fire"></div>
+      <div class="friends"></div>
+      <div class="hero"><div class="walker"></div></div>
+      <div class="spot">
+        <div class="cheer" role="img"></div>
+        <div class="critter-here"></div>
+        <p class="name"></p>
+      </div>
+      <div class="firelight"></div>
+      <div class="weather" aria-hidden="true">
+        <div class="butterflies"></div>
+        <div class="fireflies"></div>
+        <div class="rain"></div>
+      </div>
+      <div class="bubble" aria-live="polite">
+        <p class="question"></p>
+        <div class="things"></div>
+        <div class="clock" hidden><span></span></div>
+      </div>
+      <p class="banner" role="status"></p>
+      <div class="sparks" aria-hidden="true"></div>
+    </div>
+
+    <section class="menu">
+      <h2>Who is playing?</h2>
+      <div class="players"></div>
+      <p class="nobody" hidden>No players yet.</p>
+      <div class="row">
+        <a class="quiet" href="/players">New player</a>
+        <button type="button" class="just-play quiet" hidden>Just play</button>
+      </div>
+    </section>
+
+    <section class="camp">
+      <p class="who"></p>
+      <button type="button" class="go big">Go on a trail</button>
+    </section>
+
+    <section class="trail">
+      <div class="answers"></div>
+    </section>
+
+    <section class="done">
+      <h2 class="result"></h2>
+      <p class="tally"></p>
+      <div class="row">
+        <button type="button" class="again big">Another trail</button>
+        <button type="button" class="home">Back to camp</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <button type="button" class="gear quiet">Settings</button>
+      <button type="button" class="stop quiet" hidden>Stop</button>
+      <a class="quiet" href="/">Back to the arcade</a>
+    </footer>
+  </main>
+
+  <dialog class="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Settings</h2>
+
+    <fieldset class="sound">
+      <legend>Sound</legend>
+      <label><input type="radio" name="sound" value="on">On</label>
+      <label><input type="radio" name="sound" value="off">Off</label>
+    </fieldset>
+
+    <fieldset class="sound skies">
+      <legend>Sky</legend>
+      <label><input type="radio" name="sky" value="changes">Changes</label>
+      <label><input type="radio" name="sky" value="sunny">Sunny</label>
+      <label><input type="radio" name="sky" value="night">Night</label>
+      <label><input type="radio" name="sky" value="rainy">Rainy</label>
+    </fieldset>
+
+    <h3>How to play</h3>
+    <dl class="keys">
+      <div><dt>Answer right</dt><dd>The critter cheers up</dd></div>
+      <div><dt>Answer fast</dt><dd>It cheers up twice as much</dd></div>
+      <div><dt>A wrong answer</dt><dd>Costs a courage star</dd></div>
+      <div><dt class="trails-it-takes">3 trails</dt><dd>And a critter is your friend</dd></div>
+      <div><dt>Keys 1 to 4</dt><dd>Pick an answer</dd></div>
+    </dl>
+
+    <a class="grown-ups" href="/grown-ups#critter-trail" hidden>For grown-ups</a>
+    <button type="button" class="done-settings big">Done</button>
+  </dialog>
+</body>
+</html>
