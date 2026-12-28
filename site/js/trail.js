@@ -3,8 +3,31 @@
 // A right answer cheers a critter up a notch, and a fast one two. A wrong answer, or time
 // running out, costs the hero a courage star. The trail is finished when every critter on
 // it is cheered up, and cut short when the stars run out.
+//
+// A critter is met side by side on the path, or face to face, up close. That changes how
+// the meeting looks and nothing about how it is won.
 
-export const USUAL = { critters: 5, cheers: 3, stars: 3 };
+export const USUAL = { critters: 3, cheers: 5, stars: 3, faceOffs: 'sometimes' };
+
+/** How often a critter is met face to face. */
+export const FACE_OFFS = ['sometimes', 'always', 'never'];
+
+// With "sometimes", this share of the critters between the first and the last.
+const FACE_OFF_SHARE = 0.4;
+
+/**
+ * How each critter on a trail is met. "Sometimes" opens side by side, so the hero walks on,
+ * ends face to face, so the trail has a last stand, and tosses a coin for those between.
+ */
+export function formations(length, faceOffs = USUAL.faceOffs, random = Math.random) {
+  return Array.from({ length }, (_, at) => {
+    if (faceOffs === 'always') return 'face';
+    if (faceOffs === 'never') return 'side';
+    if (at === length - 1) return 'face';
+    if (at === 0) return 'side';
+    return random() < FACE_OFF_SHARE ? 'face' : 'side';
+  });
+}
 
 const RIGHT = 100;
 const FAST = 50;
@@ -29,6 +52,7 @@ export class Trail {
   constructor(ready, rules = USUAL, random = Math.random) {
     this.rules = { ...USUAL, ...rules };
     this.met = lineUp(ready, this.rules.critters, random);
+    this.formed = formations(this.met.length, this.rules.faceOffs, random);
     this.at = 0;
     this.mood = 0;
     this.stars = this.rules.stars;
@@ -39,6 +63,11 @@ export class Trail {
   /** The critter being cheered up now. */
   get critter() {
     return this.met[Math.min(this.at, this.met.length - 1)];
+  }
+
+  /** How the critter being cheered up now is met: 'side' or 'face'. */
+  get formation() {
+    return this.formed[Math.min(this.at, this.formed.length - 1)];
   }
 
   /** Which critter this is on the trail, counted from 1. */
