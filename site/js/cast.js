@@ -21,8 +21,8 @@ export const CRITTERS = [
     narrow: { upTo: 10 },
   },
   {
-    id: 'fiver',
-    name: 'Fiver',
+    id: 'starry',
+    name: 'Starry',
     kind: 'starfish',
     loves: 'the 5 and 10 times tables',
     skill: 'math.multiply',
@@ -52,7 +52,51 @@ export const CRITTERS = [
     skill: 'math.multiply',
     narrow: { tables: [2] },
   },
+  {
+    id: 'split',
+    name: 'Split',
+    kind: 'crystal',
+    loves: 'sharing by 2, 5 and 10',
+    skill: 'math.divide',
+    narrow: { tables: [2, 5, 10] },
+  },
 ];
+
+/** The sign for each kind of fact, for a player who can't read its name yet. */
+export const SIGNS = {
+  'math.count': '●',
+  'math.add': '+',
+  'math.subtract': '−',
+  'math.multiply': '×',
+  'math.divide': '÷',
+};
+
+/**
+ * The kinds picked for a trail after one of them is pressed, of `all` the kinds the player
+ * practices. No list means everything. From everything, a press picks just that one. Taking
+ * the last one off, or picking them all, is everything again.
+ */
+export function pressKind(picked, skill, all) {
+  const now =
+    picked.length === 0 ? [skill] : picked.includes(skill) ? picked.filter((each) => each !== skill) : [...picked, skill];
+  const kept = all.filter((each) => now.includes(each));
+  return kept.length === all.length ? [] : kept;
+}
+
+/**
+ * The player's facts, kept to the kinds picked for one trail. Picking none of what they
+ * practice, or all of it, is a trail about everything.
+ */
+export function practicing(math, picked = []) {
+  const skills = (math.skills ?? []).filter((each) => picked.includes(each.skill));
+  if (skills.length === 0 || skills.length === (math.skills ?? []).length) return math;
+  return {
+    ...math,
+    skills,
+    ask: (skill, how) => (skills.some((each) => each.skill === skill) ? math.ask(skill, how) : null),
+    say: (asked) => math.say?.(asked),
+  };
+}
 
 export const critterCalled = (id) => CRITTERS.find((each) => each.id === id);
 

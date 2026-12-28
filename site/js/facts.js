@@ -18,6 +18,7 @@ const SKILLS = [
   { skill: 'math.add', name: 'Adding', sign: '+' },
   { skill: 'math.subtract', name: 'Subtracting', sign: '−' },
   { skill: 'math.multiply', name: 'Multiplying', sign: '×' },
+  { skill: 'math.divide', name: 'Dividing', sign: '÷' },
 ];
 
 export function localMath(random = Math.random) {
@@ -61,6 +62,17 @@ export function localMath(random = Math.random) {
         say: `${a} times ${b}`,
         answer: a * b,
         slips: [a * (b + 1), a * (b - 1), (a + 1) * b, a + b],
+      };
+    },
+    'math.divide': (how) => {
+      const tables = how?.tables ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const by = tables[whole(0, tables.length - 1, random)];
+      const answer = whole(1, 10, random);
+      return {
+        question: `${by * answer} ÷ ${by}`,
+        say: `${by * answer} divided by ${by}`,
+        answer,
+        slips: [answer + 1, answer - 1, answer + 2, by],
       };
     },
   };

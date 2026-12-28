@@ -311,6 +311,41 @@ function robot(mood) {
     ${mouth(100, 88, 22, mood, '#fff')}`;
 }
 
+// A crystal that stands on its point-less end: pink, cut in flat faces, with a small crystal
+// for each arm, two splinters that hover at its shoulders, and a glint or two.
+function crystal(mood) {
+  const arm = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 40}px 172px">
+      <polygon points="${100 + side * 36},172 ${100 + side * 66},130 ${100 + side * 76},142 ${100 + side * 52},184"
+        fill="#ff8fc0" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M${100 + side * 64} 136 L${100 + side * 46} 176" stroke="#ffd0e4" stroke-width="3" stroke-linecap="round"/>
+    </g>`;
+  const splinter = (x, y, late) =>
+    `<path class="float" style="animation-delay: ${late}s" d="M${x} ${y - 13} l8 13 l-8 13 l-8 -13 Z"
+      fill="#ffc4de" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  const glint = (x, y, size, late) =>
+    `<path class="glow" style="animation-delay: ${late}s" d="M${x} ${y - size} L${x + size * 0.3} ${y - size * 0.3}
+      L${x + size} ${y} L${x + size * 0.3} ${y + size * 0.3} L${x} ${y + size} L${x - size * 0.3} ${y + size * 0.3}
+      L${x - size} ${y} L${x - size * 0.3} ${y - size * 0.3} Z" fill="#fff"/>`;
+  const outline = '100,20 142,62 136,168 118,184 82,184 64,168 58,62';
+  return `${arm(-1)}${arm(1)}${splinter(34, 74, 0)}${splinter(166, 66, -1.2)}
+    <polygon points="${outline}" fill="${INK}" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/>
+    <polygon points="${outline}" fill="#ff9ecb" stroke="#ff9ecb" stroke-width="2" stroke-linejoin="round"/>
+    <polygon points="100,20 58,62 78,66" fill="#ffc4de"/>
+    <polygon points="100,20 142,62 122,66" fill="#f07fb4"/>
+    <polygon points="100,20 78,66 122,66" fill="#ffe0ee"/>
+    <polygon points="78,66 122,66 118,184 82,184" fill="#ffb3d6"/>
+    <polygon points="142,62 122,66 118,184 136,168" fill="#e86aa6"/>
+    <path d="M78 66 L82 184 M122 66 L118 184 M58 62 L78 66 L122 66 L142 62 M78 66 L100 20 L122 66" fill="none"
+      stroke="#d4578f" stroke-width="2.5" stroke-linejoin="round"/>
+    <path d="M68 78 L70 132" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.5"/>
+    ${glint(150, 34, 9, 0)}${glint(46, 112, 6, -0.6)}
+    ${blush(100, 130, 15, mood, '#ff5f9e')}
+    ${eye(89, 112, 9, mood)}${eye(111, 112, 9, mood)}
+    ${brows(100, 112, 11, 9, mood)}
+    ${mouth(100, 138, 18, mood)}`;
+}
+
 // Each kind's drawing, and how wide a shadow it casts.
 const DRAWN = {
   ladybug: { draw: ladybug, shade: 62 },
@@ -319,6 +354,7 @@ const DRAWN = {
   rock: { draw: rock, shade: 70 },
   tree: { draw: tree, shade: 66 },
   robot: { draw: robot, shade: 56 },
+  crystal: { draw: crystal, shade: 54 },
 };
 
 export const KINDS = Object.keys(DRAWN);
