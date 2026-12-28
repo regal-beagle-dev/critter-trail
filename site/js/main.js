@@ -400,7 +400,9 @@ async function whoIsPlaying() {
   stage.over(false);
   stage.slump(false);
   stage.formation('side');
-  stage.friends(CRITTERS.map((critter) => ({ critter, friend: true })));
+  // Six of them, and not the same six every time.
+  const waiting = [...CRITTERS].sort(() => Math.random() - 0.5).slice(0, 6);
+  stage.friends(waiting.map((critter) => ({ critter, friend: true })));
   stage.show('menu');
 
   const players = await jamma.players();

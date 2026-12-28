@@ -11,10 +11,16 @@ answers cheer it up. Cheer a critter up on enough trails and it comes to live at
 - **A critter is met side by side or face to face.** Side by side, the hero walks the path
   to it. Face to face, the two stand up close on a rise each, the hero in the near corner.
   A trail opens side by side, ends face to face, and tosses a coin for the ones between.
-- **Seven critters, each with a kind of question it loves:** Dotty the ladybug counts,
-  Tenner the frog adds up to 10, Chip the boulder takes away within 10, Twig the little
-  tree adds up to 20, Digit the robot doubles, Starry the starfish knows the 5 and 10
-  times tables, and Split the crystal shares by 2, 5 and 10.
+- **Thirteen critters, each with a kind of question it loves.** Dotty the ladybug and
+  Puff the cloud count. Tenner the frog and Twig the little tree add. Chip the boulder and
+  Drip the water drop take away. Digit the robot, Starry the starfish, Buzz the bee and
+  Octo the octopus multiply. Split the crystal, Slice the watermelon and Ember the flame
+  share.
+- **How hard it is belongs to the grown-up, not the critter.** A critter that counts, adds
+  or takes away asks exactly what was set for that player in the arcade: up to 5 for one
+  kid, up to 100 for another. The times-table critters each love a few tables, and between
+  them cover 1 to 12, so a player meets the ones whose tables they practice and is asked
+  every table they practice.
 - **The signpost picks the trail:** everything the player practices, or only some kinds of
   it. A trail about taking away meets Chip, and nobody asks a sum.
 - **The camp** is the collection. A critter cheered up on three trails becomes a friend.
@@ -49,9 +55,11 @@ tells every game to:
   of the finger shouldn't empty it.
 - **The hero on the trail is the player's own avatar**, from `jamma.avatarUrl`.
 - **The arcade says what is asked.** The game asks `jamma.math()` for the facts whoever is
-  playing practices. A critter asks its own kind, narrowed and never widened, so a player
-  only meets the critters they are ready for. Whether there is a clock, whether questions
-  are read aloud and how many answers there are to choose from are the arcade's too.
+  playing practices, and every question comes from `math.ask`. The only narrowing a
+  critter does is to its own times tables, so a player only meets the critters whose facts
+  they practice, and nothing is ever made easier or harder than a grown-up set it. Whether
+  there is a clock, whether questions are read aloud and how many answers there are to
+  choose from are the arcade's too.
 - **A fast answer can pay more.** With the clock on, each question says how long there is
   to answer, as `seconds`, and the arcade pays a bonus by the seconds that were left.
 - **One trail is one run.** It reports the trail as started, each question as it is asked,
@@ -97,8 +105,9 @@ reuses one and a new release reaches everyone the next time they open the game.
 | `site/js/main.js`        | The screens, and everything said to the arcade                     |
 
 A new critter is a drawing in `site/js/art/critters.js`, in four moods, and a line in
-`site/js/cast.js`. The tests check that every critter in the cast has its pictures, and
-that no name on the page means two things.
+`site/js/cast.js`. The tests check that every critter in the cast has its pictures, that
+every times table from 1 to 12 has a critter, that no critter makes a grown-up's numbers
+smaller, and that no name on the page means two things.
 
 ## Run it
 

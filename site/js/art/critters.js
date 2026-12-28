@@ -346,6 +346,163 @@ function crystal(mood) {
     ${mouth(100, 138, 18, mood)}`;
 }
 
+// A small cloud on two puffs of feet. Grumpy it is storm-grey and drips. Cheered up it is
+// white, and twinkles.
+function cloud(mood) {
+  const fill = { grumpy: '#bcc7dc', warming: '#dbe4f3', happy: '#ffffff', joy: '#ffffff' }[mood];
+  const under = { grumpy: '#9eabc4', warming: '#c3cfe4', happy: '#dbe7ff', joy: '#dbe7ff' }[mood];
+  const lumps = [
+    [100, 108, 44],
+    [62, 126, 30],
+    [138, 126, 30],
+    [78, 90, 30],
+    [124, 88, 32],
+  ];
+  const puffs = (grow, color) =>
+    `${lumps.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r + grow}" fill="${color}"/>`).join('')}
+     <rect x="${36 - grow}" y="${118 - grow}" width="${128 + grow * 2}" height="${42 + grow * 2}" rx="${21 + grow}" fill="${color}"/>`;
+  const foot = (side) =>
+    `<ellipse cx="${100 + side * 24}" cy="176" rx="13" ry="10" fill="${fill}" stroke="${INK}" stroke-width="5"/>`;
+  const drop = (x, late) =>
+    `<path class="float" style="animation-delay: ${late}s" d="M${x} 166 q6 9 0 13 q-6 -4 0 -13 Z" fill="#74c0fc"
+      stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const twinkle = (x, y, late) =>
+    `<path class="glow" style="animation-delay: ${late}s" d="M${x} ${y - 9} l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3 Z" fill="#ffd43b"
+      stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+  const sad = mood === 'grumpy' || mood === 'warming';
+  return `${foot(-1)}${foot(1)}
+    ${puffs(5, INK)}${puffs(0, fill)}
+    <path d="M44 150 Q100 166 156 150 L156 146 Q160 160 140 160 L60 160 Q40 160 44 146 Z" fill="${under}"/>
+    <path d="M64 84 Q76 66 98 66" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+    ${sad ? `${drop(52, 0)}${drop(150, -1.1)}` : `${twinkle(160, 70, 0)}${twinkle(38, 92, -0.5)}`}
+    ${blush(100, 134, 32, mood)}
+    ${eye(84, 118, 11, mood)}${eye(116, 118, 11, mood)}
+    ${brows(100, 118, 16, 11, mood)}
+    ${mouth(100, 142, 26, mood)}`;
+}
+
+// A drop of water with a point on top, two small feet, and a droplet for each hand.
+function drop(mood) {
+  const hand = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 46}px 132px">
+      <path d="M${100 + side * 62} 112 q${side * 12} 16 0 24 q${side * -12} -8 0 -24 Z" fill="#74c0fc" stroke="${INK}"
+        stroke-width="4.5" stroke-linejoin="round"/>
+    </g>`;
+  const foot = (side) =>
+    `<ellipse cx="${100 + side * 20}" cy="182" rx="13" ry="7" fill="#339af0" stroke="${INK}" stroke-width="4.5"/>`;
+  return `${foot(-1)}${foot(1)}${hand(-1)}${hand(1)}
+    <path class="float" d="M150 34 q9 13 0 19 q-9 -6 0 -19 Z" fill="#a5d8ff" stroke="${INK}" stroke-width="3.5"
+      stroke-linejoin="round"/>
+    <path d="M100 22 C100 22 150 90 150 128 A50 50 0 0 1 50 128 C50 90 100 22 100 22 Z" fill="#4dabf7" stroke="${INK}"
+      stroke-width="5" stroke-linejoin="round"/>
+    <ellipse cx="100" cy="150" rx="32" ry="20" fill="#a5d8ff" opacity="0.7"/>
+    <path d="M78 76 Q64 100 62 122" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.6"/>
+    ${blush(100, 132, 30, mood)}
+    ${eye(84, 116, 11, mood)}${eye(116, 116, 11, mood)}
+    ${brows(100, 116, 16, 11, mood)}
+    ${mouth(100, 140, 24, mood)}`;
+}
+
+// A round bee, sitting up: yellow with two dark stripes, wings that beat, and feelers.
+function bee(mood) {
+  const STRIPE = '#2b2f45';
+  const wing = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 26}px 100px">
+      <ellipse cx="${100 + side * 46}" cy="70" rx="22" ry="32" fill="#e7f5ff" stroke="${INK}" stroke-width="4.5"
+        opacity="0.92" transform="rotate(${side * 30} ${100 + side * 46} 70)"/>
+    </g>`;
+  const feeler = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 12}px 82px">
+      <path d="M${100 + side * 12} 84 Q${100 + side * 18} 60 ${100 + side * 30} 54" fill="none" stroke="${INK}"
+        stroke-width="5" stroke-linecap="round"/>
+      <circle cx="${100 + side * 32}" cy="52" r="6" fill="${INK}"/>
+    </g>`;
+  const foot = (side) =>
+    `<ellipse cx="${100 + side * 20}" cy="181" rx="12" ry="7" fill="${STRIPE}" stroke="${INK}" stroke-width="4"/>`;
+  return `${wing(-1)}${wing(1)}${foot(-1)}${foot(1)}${feeler(-1)}${feeler(1)}
+    <ellipse cx="100" cy="130" rx="52" ry="50" fill="#ffd43b" stroke="${INK}" stroke-width="5"/>
+    <path d="M52 146 Q100 160 148 146 Q146 158 140 166 Q100 178 60 166 Q54 158 52 146 Z" fill="${STRIPE}"/>
+    <path d="M70 174 Q100 184 130 174 Q116 181 100 181 Q84 181 70 174 Z" fill="${STRIPE}"/>
+    <ellipse cx="100" cy="130" rx="52" ry="50" fill="none" stroke="${INK}" stroke-width="5"/>
+    <path d="M62 104 Q72 88 92 84" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+    ${blush(100, 128, 32, mood)}
+    ${eye(84, 112, 11, mood)}${eye(116, 112, 11, mood)}
+    ${brows(100, 112, 16, 11, mood)}
+    ${mouth(100, 134, 24, mood)}`;
+}
+
+// An octopus: a big round head, and four of its eight arms curling out from under it.
+function octopus(mood) {
+  const SKIN = '#3bc9db';
+  const arm = (path) =>
+    `<path d="${path}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/>
+     <path d="${path}" fill="none" stroke="${SKIN}" stroke-width="12" stroke-linecap="round"/>`;
+  const outer = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 40}px 136px">
+      ${arm(`M${100 + side * 42} 136 Q${100 + side * 70} 150 ${100 + side * 72} 172 Q${100 + side * 72} 184 ${100 + side * 58} 180`)}
+      <circle cx="${100 + side * 66}" cy="160" r="3.5" fill="#c5f6fa"/><circle cx="${100 + side * 70}" cy="172" r="3" fill="#c5f6fa"/>
+    </g>`;
+  const inner = (side) => arm(`M${100 + side * 18} 146 Q${100 + side * 26} 166 ${100 + side * 20} 182`);
+  return `${outer(-1)}${outer(1)}${inner(-1)}${inner(1)}
+    <path d="M42 100 A58 58 0 0 1 158 100 Q158 150 100 152 Q42 150 42 100 Z" fill="${SKIN}" stroke="${INK}" stroke-width="5"
+      stroke-linejoin="round"/>
+    <circle cx="70" cy="66" r="7" fill="#99e9f2"/><circle cx="132" cy="58" r="5" fill="#99e9f2"/>
+    <circle cx="112" cy="50" r="4" fill="#99e9f2"/>
+    <path d="M56 86 Q62 62 86 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.5"/>
+    ${blush(100, 122, 36, mood)}
+    ${eye(80, 104, 12, mood)}${eye(120, 104, 12, mood)}
+    ${brows(100, 104, 20, 12, mood)}
+    ${mouth(100, 130, 26, mood)}`;
+}
+
+// A slice of watermelon, standing on its rind, with a curl of vine on top and seeds.
+function melon(mood) {
+  const seed = (x, y, turn) =>
+    `<path d="M${x} ${y - 5} q5 6 0 10 q-5 -4 0 -10 Z" fill="${INK}" transform="rotate(${turn} ${x} ${y})"/>`;
+  const foot = (side) =>
+    `<ellipse cx="${100 + side * 24}" cy="183" rx="13" ry="7" fill="#2b8a3e" stroke="${INK}" stroke-width="4.5"/>`;
+  return `${foot(-1)}${foot(1)}
+    <g class="wave" style="transform-origin: 100px 32px">
+      <path d="M100 32 Q104 14 118 12 Q130 12 126 22" fill="none" stroke="#2b8a3e" stroke-width="5" stroke-linecap="round"/>
+      <path d="M100 30 q-16 -14 -24 -2 q10 10 24 2 Z" fill="#69db7c" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+    <path d="M100 28 L170 150 Q100 198 30 150 Z" fill="#2f9e44" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M100 42 L160 148 Q100 186 40 148 Z" fill="#e9fac8"/>
+    <path d="M100 54 L152 146 Q100 176 48 146 Z" fill="#ff6b6b"/>
+    <path d="M94 74 Q82 96 72 116" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+    ${seed(100, 76, 0)}${seed(66, 142, -20)}${seed(134, 142, 20)}${seed(100, 160, 0)}
+    ${blush(100, 124, 24, mood, '#ffc9c9')}
+    ${eye(87, 108, 10, mood)}${eye(113, 108, 10, mood)}
+    ${brows(100, 108, 13, 10, mood)}
+    ${mouth(100, 132, 22, mood)}`;
+}
+
+// A flame with a face: orange outside and yellow within, a lick of fire for each hand, two
+// coals for feet, and sparks that hover over it.
+function flame(mood) {
+  const hand = (side) =>
+    `<g class="wave" style="transform-origin: ${100 + side * 46}px 134px">
+      <path d="M${100 + side * 44} 140 Q${100 + side * 72} 128 ${100 + side * 68} 100 Q${100 + side * 56} 114 ${100 + side * 42} 118 Z"
+        fill="#ff922b" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    </g>`;
+  const coal = (side) =>
+    `<ellipse cx="${100 + side * 18}" cy="184" rx="13" ry="6.5" fill="#5c3d2e" stroke="${INK}" stroke-width="4.5"/>`;
+  const spark = (x, y, late) =>
+    `<circle class="float" style="animation-delay: ${late}s" cx="${x}" cy="${y}" r="4.5" fill="#ffd43b" stroke="${INK}"
+      stroke-width="2.5"/>`;
+  return `${coal(-1)}${coal(1)}${hand(-1)}${hand(1)}${spark(148, 44, 0)}${spark(56, 62, -1.2)}
+    <path d="M100 16 C128 60 160 92 152 138 C146 172 126 186 100 186 C74 186 54 172 48 138 C40 96 78 74 100 16 Z"
+      fill="#ff922b" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M100 72 C118 98 138 114 132 146 C128 168 114 178 100 178 C86 178 72 168 68 146 C62 116 86 106 100 72 Z"
+      fill="#ffd43b"/>
+    <path d="M100 150 C108 158 112 164 108 172 C104 178 96 178 92 172 C88 164 94 158 100 150 Z" fill="#fff3bf" opacity="0.8"/>
+    <path d="M84 60 Q70 82 62 106" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity="0.4"/>
+    ${blush(100, 142, 22, mood, '#ff8787')}
+    ${eye(87, 126, 10, mood)}${eye(113, 126, 10, mood)}
+    ${brows(100, 126, 13, 10, mood)}
+    ${mouth(100, 150, 22, mood)}`;
+}
+
 // Each kind's drawing, and how wide a shadow it casts.
 const DRAWN = {
   ladybug: { draw: ladybug, shade: 62 },
@@ -355,6 +512,12 @@ const DRAWN = {
   tree: { draw: tree, shade: 66 },
   robot: { draw: robot, shade: 56 },
   crystal: { draw: crystal, shade: 54 },
+  cloud: { draw: cloud, shade: 54 },
+  drop: { draw: drop, shade: 46 },
+  bee: { draw: bee, shade: 52 },
+  octopus: { draw: octopus, shade: 66 },
+  melon: { draw: melon, shade: 60 },
+  flame: { draw: flame, shade: 50 },
 };
 
 export const KINDS = Object.keys(DRAWN);

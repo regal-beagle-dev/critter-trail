@@ -13,6 +13,11 @@ function shuffled(list, random) {
   return mixed;
 }
 
+// The times tables asked when there is no arcade to say which.
+const TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// A critter that loves some tables is asked those of them that are practiced here.
+const tablesFor = (how) => TABLES.filter((table) => !how?.tables || how.tables.includes(table));
+
 const SKILLS = [
   { skill: 'math.count', name: 'Counting', sign: '●' },
   { skill: 'math.add', name: 'Adding', sign: '+' },
@@ -55,7 +60,8 @@ export function localMath(random = Math.random) {
       };
     },
     'math.multiply': (how) => {
-      const tables = how?.tables ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const tables = tablesFor(how);
+      if (tables.length === 0) return null;
       const [a, b] = shuffled([tables[whole(0, tables.length - 1, random)], whole(1, 10, random)], random);
       return {
         question: `${a} × ${b}`,
@@ -65,7 +71,8 @@ export function localMath(random = Math.random) {
       };
     },
     'math.divide': (how) => {
-      const tables = how?.tables ?? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+      const tables = tablesFor(how);
+      if (tables.length === 0) return null;
       const by = tables[whole(0, tables.length - 1, random)];
       const answer = whole(1, 10, random);
       return {

@@ -1,66 +1,96 @@
 // The critters: who there is to meet, and the kind of question each one loves.
 //
-// A critter asks its own kind of fact, narrowed from what the player practices. The arcade
-// says which facts those are, so a player only meets the critters they are ready for.
+// How hard a question is belongs to the arcade, where a grown-up sets it for each player. A
+// critter that loves counting, adding or taking away asks exactly what was set: it never
+// makes the numbers smaller. The ones that love times tables each love a few of them, and
+// between them every table from 1 to 12 has a critter, for multiplying and for sharing. So
+// a player meets the critters whose facts they practice, and every fact they practice has
+// a critter to ask it.
 
 export const CRITTERS = [
-  {
-    id: 'dotty',
-    name: 'Dotty',
-    kind: 'ladybug',
-    loves: 'counting',
-    skill: 'math.count',
-    narrow: { upTo: 10 },
-  },
-  {
-    id: 'tenner',
-    name: 'Tenner',
-    kind: 'frog',
-    loves: 'sums up to 10',
-    skill: 'math.add',
-    narrow: { upTo: 10 },
-  },
+  { id: 'dotty', name: 'Dotty', kind: 'ladybug', loves: 'counting', skill: 'math.count' },
+  { id: 'tenner', name: 'Tenner', kind: 'frog', loves: 'adding', skill: 'math.add' },
   {
     id: 'starry',
     name: 'Starry',
     kind: 'starfish',
-    loves: 'the 5 and 10 times tables',
+    loves: '5s and 10s',
     skill: 'math.multiply',
     narrow: { tables: [5, 10] },
   },
-  {
-    id: 'chip',
-    name: 'Chip',
-    kind: 'rock',
-    loves: 'taking away within 10',
-    skill: 'math.subtract',
-    narrow: { upTo: 10 },
-  },
-  {
-    id: 'twig',
-    name: 'Twig',
-    kind: 'tree',
-    loves: 'sums up to 20',
-    skill: 'math.add',
-    narrow: { upTo: 20 },
-  },
+  { id: 'chip', name: 'Chip', kind: 'rock', loves: 'taking away', skill: 'math.subtract' },
+  { id: 'twig', name: 'Twig', kind: 'tree', loves: 'adding', skill: 'math.add' },
   {
     id: 'digit',
     name: 'Digit',
     kind: 'robot',
-    loves: 'doubles: the 2 times table',
+    loves: '1s and 2s',
     skill: 'math.multiply',
-    narrow: { tables: [2] },
+    narrow: { tables: [1, 2] },
   },
   {
     id: 'split',
     name: 'Split',
     kind: 'crystal',
-    loves: 'sharing by 2, 5 and 10',
+    loves: 'sharing by 1, 2, 5 and 10',
     skill: 'math.divide',
-    narrow: { tables: [2, 5, 10] },
+    narrow: { tables: [1, 2, 5, 10] },
+  },
+  { id: 'puff', name: 'Puff', kind: 'cloud', loves: 'counting', skill: 'math.count' },
+  { id: 'drip', name: 'Drip', kind: 'drop', loves: 'taking away', skill: 'math.subtract' },
+  {
+    id: 'buzz',
+    name: 'Buzz',
+    kind: 'bee',
+    loves: '3s, 4s and 6s',
+    skill: 'math.multiply',
+    narrow: { tables: [3, 4, 6] },
+  },
+  {
+    id: 'octo',
+    name: 'Octo',
+    kind: 'octopus',
+    loves: '7s, 8s, 9s and bigger',
+    skill: 'math.multiply',
+    narrow: { tables: [7, 8, 9, 11, 12] },
+  },
+  {
+    id: 'slice',
+    name: 'Slice',
+    kind: 'melon',
+    loves: 'sharing by 3, 4 and 6',
+    skill: 'math.divide',
+    narrow: { tables: [3, 4, 6] },
+  },
+  {
+    id: 'ember',
+    name: 'Ember',
+    kind: 'flame',
+    loves: 'sharing by 7, 8, 9 and bigger',
+    skill: 'math.divide',
+    narrow: { tables: [7, 8, 9, 11, 12] },
   },
 ];
+
+export const critterCalled = (id) => CRITTERS.find((each) => each.id === id);
+
+/**
+ * The critters a player is ready to meet: those whose kind of question their facts allow.
+ * A player ready for none still meets them all, and is asked something of their own.
+ */
+export function readyFor(math) {
+  const ready = CRITTERS.filter((each) => math.ask(each.skill, each.narrow) !== null);
+  return ready.length > 0 ? ready : CRITTERS;
+}
+
+/** One question from a critter: its own kind, or failing that, any the player practices. */
+export function questionFrom(critter, math, random = Math.random) {
+  const own = math.ask(critter.skill, critter.narrow);
+  if (own) return own;
+  const skills = math.skills ?? [];
+  const any = skills[Math.floor(random() * skills.length)];
+  return any ? math.ask(any.skill) : null;
+}
 
 /** The sign for each kind of fact, for a player who can't read its name yet. */
 export const SIGNS = {
@@ -96,24 +126,4 @@ export function practicing(math, picked = []) {
     ask: (skill, how) => (skills.some((each) => each.skill === skill) ? math.ask(skill, how) : null),
     say: (asked) => math.say?.(asked),
   };
-}
-
-export const critterCalled = (id) => CRITTERS.find((each) => each.id === id);
-
-/**
- * The critters a player is ready to meet: those whose kind of question their facts allow.
- * A player ready for none still meets them all, and is asked something of their own.
- */
-export function readyFor(math) {
-  const ready = CRITTERS.filter((each) => math.ask(each.skill, each.narrow) !== null);
-  return ready.length > 0 ? ready : CRITTERS;
-}
-
-/** One question from a critter: its own kind, or failing that, any the player practices. */
-export function questionFrom(critter, math, random = Math.random) {
-  const own = math.ask(critter.skill, critter.narrow);
-  if (own) return own;
-  const skills = math.skills ?? [];
-  const any = skills[Math.floor(random() * skills.length)];
-  return any ? math.ask(any.skill) : null;
 }

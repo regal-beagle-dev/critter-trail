@@ -16,20 +16,76 @@ const mathWith = (...skills) => {
   };
 };
 
-test('there is a critter for every kind of fact the arcade keeps', () => {
-  assert.deepEqual(
-    CRITTERS.map((each) => [each.id, each.skill]),
-    [
-      ['dotty', 'math.count'],
-      ['tenner', 'math.add'],
-      ['starry', 'math.multiply'],
-      ['chip', 'math.subtract'],
-      ['twig', 'math.add'],
-      ['digit', 'math.multiply'],
-      ['split', 'math.divide'],
-    ],
-  );
+// The arcade's math for one kid, the way its contract says it answers: a game narrows what
+// a grown-up set and never widens it. `facts` says what the kid practices: how far they
+// count, add and take away, and which times tables they multiply and share by.
+function arcadeMath(facts, random = Math.random) {
+  const whole = (from, to) => from + Math.floor(random() * (to - from + 1));
+  const size = (set, how) => Math.min(set, how?.upTo ?? Number.POSITIVE_INFINITY);
+  const tables = (set, how) => set.filter((table) => !how?.tables || how.tables.includes(table));
+  const sums = {
+    'math.count': (how) => {
+      const count = whole(1, size(facts.count, how));
+      return { question: Array(count).fill('●').join(' '), answer: count, count };
+    },
+    'math.add': (how) => {
+      const total = whole(2, size(facts.add, how));
+      const a = whole(1, total - 1);
+      return { question: `${a} + ${total - a}`, answer: total };
+    },
+    'math.subtract': (how) => {
+      const from = whole(2, size(facts.subtract, how));
+      const taken = whole(1, from - 1);
+      return { question: `${from} − ${taken}`, answer: from - taken };
+    },
+    'math.multiply': (how) => {
+      const chosen = tables(facts.multiply, how);
+      if (chosen.length === 0) return null;
+      const table = chosen[whole(0, chosen.length - 1)];
+      const times = whole(1, 10);
+      return { question: `${table} × ${times}`, answer: table * times };
+    },
+    'math.divide': (how) => {
+      const chosen = tables(facts.divide, how);
+      if (chosen.length === 0) return null;
+      const by = chosen[whole(0, chosen.length - 1)];
+      const answer = whole(1, 10);
+      return { question: `${by * answer} ÷ ${by}`, answer };
+    },
+  };
+  const skills = Object.keys(sums)
+    .filter((skill) => facts[skill.slice('math.'.length)] !== undefined)
+    .map((skill) => ({ skill }));
+  return {
+    skills,
+    ask(skill, how) {
+      if (!skills.some((each) => each.skill === skill)) return null;
+      const sum = sums[skill](how);
+      if (!sum) return null;
+      const { answer, ...rest } = sum;
+      return { skill, ...rest, correct: String(answer), choices: [String(answer)] };
+    },
+  };
+}
+
+// Three kids, as a grown-up might set them: one in kindergarten, one in second grade and
+// one in third.
+const LITTLE = { count: 10, add: 5 };
+const MIDDLE = { add: 20, subtract: 20 };
+const BIG = { add: 100, subtract: 100, multiply: [2, 3, 4, 5, 6, 7, 8, 9, 10], divide: [2, 3, 4, 5, 10] };
+
+const ids = (critters) => critters.map((each) => each.id);
+const asked = (id, math, times = 600) =>
+  Array.from({ length: times }, () => questionFrom(critterCalled(id), math));
+// The numbers in a question, such as the 7 and the 8 of `7 × 8`.
+const numbers = (question) => question.split(' ').map(Number).filter(Number.isInteger);
+
+test('there are thirteen critters, with at least two for every kind of fact the arcade keeps', () => {
+  assert.equal(CRITTERS.length, 13);
   assert.deepEqual([...new Set(CRITTERS.map((each) => each.skill))].sort(), Object.keys(SIGNS).sort());
+  for (const skill of Object.keys(SIGNS)) {
+    assert.ok(CRITTERS.filter((each) => each.skill === skill).length >= 2, skill);
+  }
   assert.equal(critterCalled('tenner').name, 'Tenner');
   assert.equal(critterCalled('nobody'), undefined);
 });
@@ -50,50 +106,100 @@ test('every critter has a name of its own and a picture in every mood', () => {
   assert.equal(critterPicture('dragon'), '');
 });
 
-test('a player meets only the critters their facts allow', () => {
-  assert.deepEqual(readyFor(mathWith('math.count')).map((each) => each.id), ['dotty']);
-  assert.deepEqual(
-    readyFor(mathWith('math.add', 'math.multiply')).map((each) => each.id),
-    ['tenner', 'starry', 'twig', 'digit'],
-  );
-  assert.deepEqual(readyFor(mathWith('math.divide')).map((each) => each.id), ['split']);
-  assert.deepEqual(readyFor(mathWith('math.subtract')).map((each) => each.id), ['chip']);
+test('no critter makes the numbers smaller than a grown-up set them', () => {
+  for (const critter of CRITTERS) assert.equal(critter.narrow?.upTo, undefined, critter.id);
+
+  const big = arcadeMath({ count: 20, add: 100, subtract: 100 });
+  for (const [id, least] of [['dotty', 20], ['puff', 20], ['tenner', 100], ['twig', 100], ['chip', 100], ['drip', 100]]) {
+    const biggest = Math.max(...asked(id, big, 3000).flatMap((each) => [Number(each.correct), ...numbers(each.question)]));
+    assert.equal(biggest, least, `${id} should reach ${least}`);
+  }
+});
+
+test('no critter asks past what a grown-up set', () => {
+  const little = arcadeMath(LITTLE);
+  const middle = arcadeMath(MIDDLE);
+
+  for (const each of [...asked('dotty', little), ...asked('puff', little)]) assert.ok(each.count <= 10);
+  for (const each of [...asked('tenner', little), ...asked('twig', little)]) assert.ok(Number(each.correct) <= 5);
+  for (const each of [...asked('tenner', middle), ...asked('twig', middle)]) assert.ok(Number(each.correct) <= 20);
+  for (const each of [...asked('chip', middle), ...asked('drip', middle)]) {
+    assert.ok(Math.max(...numbers(each.question)) <= 20);
+  }
+});
+
+test('every times table from 1 to 12 has one critter that multiplies by it and one that shares by it', () => {
+  for (const skill of ['math.multiply', 'math.divide']) {
+    const loved = CRITTERS.filter((each) => each.skill === skill).flatMap((each) => each.narrow.tables);
+
+    assert.deepEqual([...loved].sort((a, b) => a - b), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], skill);
+  }
+});
+
+test('a kid who practices one times table meets its critter, and is asked that table', () => {
+  for (let table = 1; table <= 12; table += 1) {
+    const math = arcadeMath({ multiply: [table], divide: [table] });
+    const met = readyFor(math);
+
+    assert.equal(met.length, 2, `table ${table}`);
+    assert.deepEqual(ids(met).map((id) => critterCalled(id).skill).sort(), ['math.divide', 'math.multiply']);
+    for (const critter of met) {
+      for (const each of asked(critter.id, math, 40)) assert.ok(numbers(each.question).includes(table));
+    }
+  }
+});
+
+test('a critter that loves some tables asks only the ones the kid practices', () => {
+  const math = arcadeMath({ multiply: [3, 6, 7], divide: [4] });
+
+  assert.deepEqual(ids(readyFor(math)), ['buzz', 'octo', 'slice']);
+  const tables = new Set(asked('buzz', math).map((each) => numbers(each.question)[0]));
+  assert.deepEqual([...tables].sort(), [3, 6]);
+  for (const each of asked('octo', math)) assert.equal(numbers(each.question)[0], 7);
+  for (const each of asked('slice', math)) assert.equal(numbers(each.question)[1], 4);
+});
+
+test('a kindergartner, a second grader and a third grader each meet their own critters', () => {
+  assert.deepEqual(ids(readyFor(arcadeMath(LITTLE))), ['dotty', 'tenner', 'twig', 'puff']);
+  assert.deepEqual(ids(readyFor(arcadeMath(MIDDLE))), ['tenner', 'chip', 'twig', 'drip']);
+  assert.deepEqual(ids(readyFor(arcadeMath(BIG))), [
+    'tenner',
+    'starry',
+    'chip',
+    'twig',
+    'digit',
+    'split',
+    'drip',
+    'buzz',
+    'octo',
+    'slice',
+  ]);
+});
+
+test('the third grader is asked every table they practice, and nothing else', () => {
+  const big = arcadeMath(BIG);
+  const tablesAsked = (skill, where) =>
+    new Set(
+      readyFor(big)
+        .filter((each) => each.skill === skill)
+        .flatMap((each) => asked(each.id, big).map((sum) => numbers(sum.question)[where])),
+    );
+
+  assert.deepEqual([...tablesAsked('math.multiply', 0)].sort((a, b) => a - b), BIG.multiply);
+  assert.deepEqual([...tablesAsked('math.divide', 1)].sort((a, b) => a - b), BIG.divide);
 });
 
 test('a player ready for none of them still meets them all', () => {
   assert.equal(readyFor(mathWith()).length, CRITTERS.length);
 });
 
-test('a critter asks its own kind of question, kept within what it loves', () => {
+test('without an arcade the game’s own facts go up to the 10 times table, for the same critters', () => {
   const math = localMath();
 
-  for (let asked = 0; asked < 100; asked += 1) {
-    const sum = questionFrom(critterCalled('tenner'), math);
-    assert.equal(sum.skill, 'math.add');
-    assert.ok(Number(sum.correct) <= 10);
-
-    const product = questionFrom(critterCalled('starry'), math);
-    assert.ok(product.question.split(' × ').some((factor) => factor === '5' || factor === '10'));
-
-    const count = questionFrom(critterCalled('dotty'), math);
-    assert.equal(count.count, Number(count.correct));
-
-    const left = questionFrom(critterCalled('chip'), math);
-    const [from, taken] = left.question.split(' − ').map(Number);
-    assert.ok(from <= 10 && taken >= 1);
-    assert.equal(Number(left.correct), from - taken);
-
-    const bigger = questionFrom(critterCalled('twig'), math);
-    assert.ok(Number(bigger.correct) <= 20);
-
-    const double = questionFrom(critterCalled('digit'), math);
-    assert.ok(double.question.split(' × ').includes('2'));
-
-    const share = questionFrom(critterCalled('split'), math);
-    const [whole, by] = share.question.split(' ÷ ').map(Number);
-    assert.ok([2, 5, 10].includes(by));
-    assert.equal(Number(share.correct), whole / by);
-  }
+  assert.deepEqual(ids(readyFor(math)), ids(CRITTERS));
+  for (const each of asked('octo', math, 200)) assert.ok([7, 8, 9].some((table) => numbers(each.question).includes(table)));
+  for (const each of asked('ember', math, 200)) assert.ok([7, 8, 9].includes(numbers(each.question)[1]));
+  for (const each of asked('dotty', math, 200)) assert.equal(each.count, Number(each.correct));
 });
 
 test('a trail about some kinds of fact meets only their critters and asks only those', () => {
