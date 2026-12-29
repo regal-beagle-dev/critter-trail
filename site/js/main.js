@@ -1,4 +1,13 @@
-import { afterTrail, bringToFire, byTheFire, isFriend, nextTent, pawsFor, readCamp } from './camp.js';
+import {
+  afterTrail,
+  bringToFire,
+  byTheFire,
+  isFriend,
+  nearlyFriends,
+  nextTent,
+  pawsFor,
+  readCamp,
+} from './camp.js';
 import { CRITTERS, practicing, pressKind, questionFrom, readyFor, SIGNS } from './cast.js';
 import { Clock } from './clock.js';
 import { localMath } from './facts.js';
@@ -196,7 +205,13 @@ async function startTrail() {
   // Not waited for: this trail goes by what is known, and the next by the newest.
   learn();
   trailMath = practicing(math, camp.practice);
-  trail = new Trail(readyFor(trailMath), rules);
+  // A critter one trail from being a friend is met in a battle to capture it.
+  const nearly = nearlyFriends(
+    camp,
+    CRITTERS.map((each) => each.id),
+    rules.toBefriend,
+  );
+  trail = new Trail(readyFor(trailMath), rules, nearly);
   run = jamma?.start({ version: VERSION });
   run?.level(PLACE, 'started');
   stage.over(false);
@@ -213,8 +228,16 @@ async function startTrail() {
   } else {
     sounds.play('whoosh');
     await stage.cut(() => {});
+    await faceToFace();
   }
   ask();
+}
+
+// Face to face is the battle to capture a critter, and it says so.
+async function faceToFace() {
+  sounds.play('battle');
+  stage.quake();
+  await stage.banner(`Capture ${trail.critter.name}!`, 1500, true);
 }
 
 function ask() {
@@ -224,8 +247,10 @@ function ask() {
     return;
   }
   // A player with the clock off has all the time they need, and the arcade is told no time.
+  // Face to face it is told no time either, so it pays nothing extra for a fast answer.
   const timed = trailMath.clock !== false;
-  question = run?.ask(timed ? { ...asked, seconds: rules.seconds } : asked);
+  const bonus = timed && trail.formation === 'side';
+  question = run?.ask(bonus ? { ...asked, seconds: rules.seconds } : asked);
   stage.ask(asked);
   stage.timed(timed);
   offer(asked);
@@ -272,12 +297,14 @@ async function pick(choice, button) {
   }
 
   busy = true;
-  // The first half of the clock is the fast half. With no clock nothing is fast.
-  const fast = clock.running && clock.left >= 0.5;
+  // The first half of the clock is the fast half. With no clock nothing is fast, and
+  // nothing is face to face.
+  const fast = trail.formation === 'side' && clock.running && clock.left >= 0.5;
   clock.stop();
   const cheers = trail.right(fast);
   for (const each of find('.answers').children) each.classList.add(each === button ? 'right' : 'away');
   sounds.play(fast ? 'fast' : 'right');
+  if (trail.formation === 'face') sounds.play('hit');
   stage.cheer(trail.mood, trail.rules.cheers, cheers);
   if (fast) stage.banner('Fast!', 700);
   await wait(AFTER_RIGHT_MS);
@@ -294,11 +321,13 @@ async function pick(choice, button) {
 // by side are a walk apart. Any other pair is a cut, since the picture changes its shape.
 async function cheeredUp() {
   const { critter, formation: was } = trail;
+  const captured = was === 'face';
+  find('.answers').replaceChildren();
+  if (captured) await stage.capture();
   stage.mood('joy');
   stage.confetti();
-  sounds.play('cheer');
-  find('.answers').replaceChildren();
-  await stage.banner(`${critter.name} cheered up!`, 1500);
+  sounds.play(captured ? 'friend' : 'cheer');
+  await stage.banner(captured ? `You captured ${critter.name}!` : `${critter.name} cheered up!`, captured ? 2200 : 1500, captured);
   const left = find('.critter-here').innerHTML;
   trail.moveOn();
   if (trail.won) {
@@ -316,6 +345,7 @@ async function cheeredUp() {
   } else {
     sounds.play('whoosh');
     await stage.cut(next);
+    if (trail.formation === 'face') await faceToFace();
   }
   ask();
 }

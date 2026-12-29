@@ -8,14 +8,22 @@ answers cheer it up. Cheer a critter up on enough trails and it comes to live at
   running out, costs a star. The trail is done when every critter is cheered up.
 - **Out of stars is game over.** A sad little tune, a card that says so, and one way on:
   back to camp, to try again.
-- **A critter is met side by side or face to face.** Side by side, the hero walks the path
-  to it. Face to face, the two stand up close on a rise each, the hero in the near corner.
-  A trail opens side by side, ends face to face, and tosses a coin for the ones between.
-- **Thirteen critters, each with a kind of question it loves.** Dotty the ladybug and
-  Puff the cloud count. Tenner the frog and Twig the little tree add. Chip the boulder and
-  Drip the water drop take away. Digit the robot, Starry the starfish, Buzz the bee and
-  Octo the octopus multiply. Split the crystal, Slice the watermelon and Ember the flame
-  share.
+- **A critter's last trail is a battle to capture it.** Every other meeting is side by
+  side on the path. The one that would make a critter a friend is face to face, in an
+  arena of its own: a dark place split by a bolt of light, the hero in the near half and
+  the critter in the far one, painted in that critter's colors. A right answer lands like
+  a hit, a miss shakes the picture, and the last heart closes rings of light round the
+  critter. A fast answer earns nothing extra there, in hearts or in points.
+- **Nineteen critters, each with a kind of question it loves.** Dotty the ladybug, Puff
+  the cloud, Button the mushroom and Luna the moon count. Tenner the frog, Twig the little
+  tree, Disco the snail and Petal the sunflower add. Chip the boulder, Drip the water
+  drop, Flurry the snowman and Echo the bat take away. Digit the robot, Starry the
+  starfish, Buzz the bee and Octo the octopus multiply. Split the crystal, Slice the
+  watermelon and Ember the flame share.
+- **Each one moves in a way of its own.** They all bob, blink and glance about. Buzz's
+  wings beat, Disco's mirror-ball shell flashes while it grooves, Ember flickers, Puff
+  hovers, Twig drops a leaf. A grumpy one lets off steam, a glad one hops twice, and one
+  full of joy turns right round.
 - **How hard it is belongs to the grown-up, not the critter.** A critter that counts, adds
   or takes away asks exactly what was set for that player in the arcade: up to 5 for one
   kid, up to 100 for another. The times-table critters each love a few tables, and between
@@ -61,7 +69,9 @@ tells every game to:
   there is a clock, whether questions are read aloud and how many answers there are to
   choose from are the arcade's too.
 - **A fast answer can pay more.** With the clock on, each question says how long there is
-  to answer, as `seconds`, and the arcade pays a bonus by the seconds that were left.
+  to answer, as `seconds`, and the arcade pays a bonus by the seconds that were left. In
+  the battle to capture a critter the game leaves `seconds` out, so nothing is paid for
+  speed there.
 - **One trail is one run.** It reports the trail as started, each question as it is asked,
   every answer as a pick and the clock running out as time up, then the trail as passed or
   failed. It finishes `won` or `lost`, with the score and how many were right, wrong, fast
@@ -75,7 +85,7 @@ tells every game to:
 - **It says what a grown-up can adjust**, in `arcade.json`: how many critters are on a
   trail (1 to 8), how many right answers cheer one up (2 to 10), how many courage stars
   there are (1 to 6), how many trails make a friend, how long there is to answer, and
-  whether critters are met face to face sometimes, always or never. Each can be set for
+  whether a critter's last trail is a battle or never is. Each can be set for
   everyone or for one player. Settings links to `/grown-ups#critter-trail`, the arcade's
   page for it.
 - **It is light or dark with the rest of the arcade.** The meadow has its own sky.
@@ -104,8 +114,9 @@ reuses one and a new release reaches everyone the next time they open the game.
 | `site/js/menus.js`       | The book of critters, and the signpost where a trail is picked     |
 | `site/js/main.js`        | The screens, and everything said to the arcade                     |
 
-A new critter is a drawing in `site/js/art/critters.js`, in four moods, and a line in
-`site/js/cast.js`. The tests check that every critter in the cast has its pictures, that
+A new critter is a drawing in `site/js/art/critters.js`, in four moods, a canvas for its
+battle in `site/js/art/scene.js`, and a line in `site/js/cast.js`. The tests check that
+every critter in the cast has its pictures and its canvas, that
 every times table from 1 to 12 has a critter, that no critter makes a grown-up's numbers
 smaller, and that no name on the page means two things.
 

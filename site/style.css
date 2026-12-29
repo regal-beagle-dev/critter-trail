@@ -290,6 +290,43 @@ main[data-screen="trail"] [data-sky="rainy"] .umbrella { opacity: 1; }
   70% { transform: translateX(-5%) rotate(-7deg); }
 }
 
+/* The arena, for the battle to capture a critter: a dark place of its own over the whole
+   meadow, in two halves with a bolt of light between. Rays turn behind the critter, sparks
+   drift up, and the edges fall away into the dark. */
+.arena { inset: 0; pointer-events: none; opacity: 0; visibility: hidden; overflow: hidden; }
+.arena > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.arena .bolt { animation: pulse 0.9s ease-in-out infinite; }
+.arena .rays, .arena .canvas { position: absolute; inset: 0; }
+/* What the critter's canvas is strewn with, drifting a little. */
+.arena .canvas i { position: absolute; translate: -50% -50%; opacity: 0.34; animation: adrift 7s ease-in-out infinite; }
+.arena .canvas svg { width: 100%; display: block; }
+@keyframes adrift { 50% { translate: -50% calc(-50% - 2.5cqh); } }
+.arena .rays i {
+  position: absolute; left: 82%; top: 44%; width: 260cqh; height: 260cqh; translate: -50% -50%;
+  background: repeating-conic-gradient(var(--ray, rgb(255 224 102 / 0.2)) 0 7deg, transparent 7deg 20deg);
+  mask: radial-gradient(circle, #000 8%, transparent 58%); -webkit-mask: radial-gradient(circle, #000 8%, transparent 58%);
+  animation: turn 26s linear infinite;
+}
+.arena b {
+  position: absolute; width: 1cqh; height: 1cqh; border-radius: 50%; background: var(--light, #fff3bf); opacity: 0;
+  animation: rise-away 4s linear infinite;
+}
+.arena::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 50%, rgb(5 3 20 / 0.6)); }
+main[data-screen="trail"] [data-formation="face"] .arena { opacity: 1; visibility: visible; }
+main[data-screen="trail"] [data-formation="face"] .weather { display: none; }
+@keyframes rise-away { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 0.8; } 100% { transform: translateY(-40cqh); opacity: 0; } }
+
+/* A miss in a battle turns the picture red for a moment, and something big landing shakes it. */
+.hurt { inset: 0; background: #e03131; opacity: 0; pointer-events: none; z-index: 5; }
+.stage.quake { animation: quake 0.45s ease-in-out; }
+@keyframes quake {
+  15% { transform: translate(-1.2cqh, 0.6cqh); }
+  30% { transform: translate(1cqh, -0.8cqh); }
+  45% { transform: translate(-0.8cqh, -0.4cqh); }
+  60% { transform: translate(0.6cqh, 0.6cqh); }
+  80% { transform: translate(-0.3cqh, 0); }
+}
+
 /* Face to face: the hero up close in the near corner, the critter across from them on a
    rise of its own, and the question between. */
 .hero, .spot { z-index: 0; }
@@ -303,14 +340,33 @@ main[data-screen="trail"] [data-formation="face"] .hero { left: 6%; bottom: 4%; 
 main[data-screen="trail"] [data-formation="face"] .spot { right: 9%; bottom: 36%; height: 38%; }
 main[data-screen="trail"] [data-formation="face"] .bubble { left: 44%; }
 main[data-screen="trail"] [data-formation="face"] .cheer { bottom: auto; top: calc(100% + 6.5cqh); margin: 0; }
-main[data-screen="trail"] [data-formation="face"] .strip.ground { opacity: 0.55; }
-.strip.ground { transition: opacity 0.3s ease; }
+/* In the arena each stands on a disc of light, and neither is dimmed by night or rain. */
+main[data-screen="trail"] [data-formation="face"] .hero::after {
+  background: radial-gradient(ellipse at 50% 20%, #a5f3ff, #1c7ed6 70%); border-color: #d0f4ff;
+  box-shadow: 0 0 5cqh 1cqh rgb(116 240 255 / 0.55);
+}
+main[data-screen="trail"] [data-formation="face"] .spot::after {
+  background: radial-gradient(ellipse at 50% 20%, #fff, var(--light, #ff8be0) 80%); border-color: #fff;
+  box-shadow: 0 0 5cqh 0.6cqh var(--light, #ff8be0);
+}
+main[data-screen="trail"] [data-formation="face"] :is(.hero, .critter-here) { filter: drop-shadow(0 0 1.6cqh rgb(255 255 255 / 0.3)); }
+main[data-screen="trail"] [data-formation="face"] .hero::before { opacity: 0; }
+main[data-screen="trail"] [data-formation="face"] .umbrella { opacity: 0; }
+main[data-screen="trail"] [data-formation="face"] .cheer {
+  padding: 0.8cqh 1.6cqh; border-radius: 4cqh; background: rgb(8 6 28 / 0.6); border: 0.4cqh solid rgb(255 255 255 / 0.25);
+}
 
 /* Where a critter stands to be cheered up. */
 .spot { right: 9%; bottom: 10%; height: 40%; aspect-ratio: 1; display: grid; justify-items: center; transform-origin: 50% 100%; }
 .critter-here { width: 100%; height: 100%; transform-origin: 50% 100%; }
 .critter-here.lift { animation: lift 0.45s ease-out; }
 .critter-here.shake { animation: shake 0.4s ease-in-out; }
+/* It leans in to ask, hops twice when it is glad, and turns right round for joy. */
+.critter-here.speaking { animation: speaking 0.6s ease-in-out; }
+.critter-here.glad { animation: glad 0.7s ease-out; }
+.critter-here.twirl { transform-origin: 50% 62%; animation: twirl 0.8s cubic-bezier(.3, .6, .3, 1); }
+/* In a battle a right answer lands on the critter like a hit: it flashes white and reels. */
+.critter-here.hit { animation: hit 0.7s ease-out; }
 
 /* A critter: its body bobs over its shadow, its eyes blink, and it has its own things that
    wave, rustle, hover or glow. A happy one hops, and its shadow shrinks as it leaves it. */
@@ -322,11 +378,28 @@ main[data-screen="trail"] [data-formation="face"] .strip.ground { opacity: 0.55;
 .critter .rustle { animation: rustle 3.2s ease-in-out infinite; }
 .critter .float { animation: hover 2.4s ease-in-out infinite; }
 .critter .glow { animation: pulse 1.1s ease-in-out infinite; }
+.critter .look { animation: glance 6.5s ease-in-out infinite; }
+.critter .flap { animation: beat-wing 0.16s ease-in-out infinite alternate; }
+.critter .puff { transform-box: fill-box; transform-origin: 50% 50%; animation: puff-up 2.4s ease-in-out infinite; }
+.critter .leaf { animation: leaf-fall 6s ease-in infinite; }
+.critter .steam { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; animation: steam 1.8s ease-out infinite; }
+.critter .twinkle { transform-box: fill-box; transform-origin: 50% 50%; animation: sparkle 0.9s ease-in-out infinite; }
+/* Each kind has a way of its own. */
+.critter.kind-bat .flap { animation-duration: 0.42s; }
+.critter.kind-cloud .body { animation-name: hover-high; animation-duration: 3.4s; }
+.critter.kind-cloud .shade { animation: shade-hop 3.4s ease-in-out infinite; }
+.critter.kind-flame .body { animation: bob 2.6s ease-in-out infinite, flare 0.5s ease-in-out infinite; }
+.critter.kind-drop .body { animation: bob 2.6s ease-in-out infinite, jelly 1.6s ease-in-out infinite; }
+.critter.kind-snail .body { animation: groove 0.9s ease-in-out infinite; }
+.critter.kind-moon .body { animation: bob 2.6s ease-in-out infinite, rock 4.2s ease-in-out infinite; }
+.critter.kind-octopus .wave:nth-of-type(2) { animation-delay: -1.1s; }
+.critter.kind-sunflower .body { animation: bob 2.6s ease-in-out infinite, rock 5s ease-in-out infinite; }
 .critter.mood-grumpy .body { animation-duration: 3.6s; }
 .critter.mood-grumpy .wave { animation-duration: 3.4s; }
 .critter.mood-joy .body { animation: hop 0.5s ease-out infinite; }
 .critter.mood-joy .shade { animation: shade-hop 0.5s ease-out infinite; }
 .critter.mood-joy .wave { animation: wave-big 0.4s ease-in-out infinite; }
+.critter.mood-joy .look { animation: none; }
 
 /* One nobody has met yet is only a shape, with a question on it. */
 .critter.unknown :not(.what) { fill: #5b6a94 !important; stroke: #5b6a94 !important; opacity: 1 !important; animation: none !important; }
@@ -358,6 +431,60 @@ main[data-screen="trail"] [data-formation="face"] .strip.ground { opacity: 0.55;
 @keyframes hover { 50% { transform: translateY(-7px) rotate(8deg); } }
 @keyframes pulse { 50% { opacity: 0.35; } }
 @keyframes lift { 35% { transform: scale(1.12, 0.9); } 70% { transform: scale(0.95, 1.07); } }
+@keyframes speaking {
+  20% { transform: rotate(-4deg) scale(1.05); }
+  45% { transform: rotate(2deg) scale(1.02); }
+  70% { transform: rotate(-2deg); }
+}
+@keyframes glad {
+  0% { transform: scale(1.1, 0.9); }
+  25% { transform: translateY(-12%) scale(0.96, 1.06); }
+  50% { transform: translateY(0) scale(1.08, 0.93); }
+  72% { transform: translateY(-6%) scale(0.98, 1.03); }
+  100% { transform: none; }
+}
+@keyframes twirl {
+  0% { transform: translateY(0) rotate(0deg) scale(1); }
+  45% { transform: translateY(-20%) rotate(200deg) scale(1.06); }
+  80% { transform: translateY(0) rotate(360deg) scale(1.04, 0.94); }
+  100% { transform: translateY(0) rotate(360deg) scale(1); }
+}
+@keyframes hit {
+  0% { transform: translateX(0) scale(1); filter: brightness(3) saturate(0); }
+  15% { transform: translateX(7%) scale(0.94, 1.05); filter: brightness(3) saturate(0); }
+  35% { transform: translateX(-5%) scale(1.05, 0.95); filter: none; }
+  55% { transform: translateX(3%); }
+  75% { transform: translateX(-2%); }
+}
+@keyframes glance {
+  0%, 30%, 100% { transform: none; }
+  34%, 52% { transform: translateX(-2.6px); }
+  58%, 74% { transform: translateX(2.2px); }
+  80% { transform: none; }
+}
+@keyframes beat-wing { from { transform: rotate(0deg); } to { transform: rotate(var(--beat, 12deg)); } }
+@keyframes puff-up { 50% { transform: scale(1.08, 1.12); } }
+@keyframes leaf-fall {
+  0%, 55% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: translate(-26px, 84px) rotate(-140deg); opacity: 0; }
+}
+@keyframes steam {
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-22px) scale(1.4); opacity: 0; }
+}
+@keyframes sparkle { 0%, 100% { transform: scale(0.5) rotate(0deg); opacity: 0.4; } 50% { transform: scale(1.15) rotate(40deg); opacity: 1; } }
+@keyframes hover-high { 50% { transform: translateY(-12px) scale(1.02, 0.98); } }
+@keyframes flare { 50% { scale: 1.03 0.97; } }
+@keyframes jelly { 25% { scale: 1.04 0.96; } 75% { scale: 0.97 1.03; } }
+@keyframes groove {
+  0%, 100% { transform: rotate(-2.5deg); }
+  25% { transform: translateY(-5px) rotate(0deg); }
+  50% { transform: rotate(2.5deg); }
+  75% { transform: translateY(-5px) rotate(0deg); }
+}
+@keyframes rock { 25% { rotate: 3deg; } 75% { rotate: -3deg; } }
 @keyframes pop { 0% { transform: scale(0.4); } 60% { transform: scale(1.5); } 100% { transform: scale(1); } }
 @keyframes shake { 20%, 60% { transform: translateX(-6%); } 40%, 80% { transform: translateX(6%); } }
 @keyframes rise { from { opacity: 0; transform: translateY(18%) scale(0.92); } to { opacity: 1; transform: none; } }
@@ -397,10 +524,23 @@ main[data-screen="trail"] .bubble.asking { display: block; animation: speak 0.32
 .banner {
   top: 34%; left: 50%; translate: -50% 0; padding: 1.5cqh 5cqh; border-radius: 5cqh;
   background: var(--gold); color: #1d2136; border: 4px solid var(--line);
-  font-size: clamp(1.4rem, 10cqh, 3.2rem); font-weight: 900; white-space: nowrap;
+  font-size: clamp(1rem, min(10cqh, 5cqw), 3.2rem); font-weight: 900; white-space: nowrap;
   box-shadow: 0 1cqh 0 rgb(29 33 54 / 0.2); display: none; z-index: 3;
 }
 .banner.up { display: block; animation: unfurl 0.5s cubic-bezier(.2, .9, .3, 1.2); }
+/* A battle's words are bigger, red and gold, and come down hard. */
+.banner.battle {
+  top: 5%; padding: 1.6cqh 5cqh; background: linear-gradient(#ff8787, #e03131); color: #fff; border-color: #ffe066;
+  font-size: clamp(1.1rem, min(11cqh, 6.5cqw), 3.4rem); letter-spacing: 0.02em; text-shadow: 0 0.5cqh 0 rgb(29 33 54 / 0.45);
+  box-shadow: 0 1.2cqh 0 rgb(29 33 54 / 0.35), 0 0 6cqh rgb(255 224 102 / 0.6);
+}
+.banner.battle.up { animation: slam 0.55s cubic-bezier(.2, .9, .3, 1.1); }
+@keyframes slam {
+  0% { opacity: 0; transform: scale(3) rotate(-6deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(2deg); }
+  75% { transform: scale(1.06) rotate(-1deg); }
+  100% { transform: none; }
+}
 .banner.up.down { animation: furl 0.18s ease-in forwards; }
 @keyframes unfurl {
   0% { opacity: 0; transform: scale(0.3) rotate(-8deg); }
@@ -425,6 +565,7 @@ main[data-screen="trail"] .bubble.asking { display: block; animation: speak 0.32
 @keyframes beat { to { transform: rotate(38deg) scaleY(0.5); } }
 .sparks .fork { width: 7cqh; height: 58%; translate: -50% 0; }
 .sparks .fork svg { height: 100%; }
+.sparks .ring { width: 34cqh; height: 34cqh; border-radius: 50%; border: 1.2cqh solid #ffe066; box-shadow: 0 0 3cqh #ffe066, inset 0 0 3cqh #ffe066; }
 .sparks .streak {
   width: 22cqh; height: 0.8cqh; border-radius: 1cqh;
   background: linear-gradient(90deg, #fff, rgb(255 255 255 / 0.6) 30%, transparent);
@@ -551,7 +692,7 @@ main[data-screen="menu"] .friends { left: 3%; right: 3%; bottom: 4%; height: 46%
 .paws .paw.done { fill: var(--pink); }
 .paws .paw.new { animation: pop 0.6s ease-out 0.5s backwards; }
 .friend.new .critter .body { animation: hop 0.5s ease-out 4, bob 2.8s ease-in-out 2s infinite; }
-.friend.poked .critter .body { animation: hop 0.5s ease-out 2; }
+.friend.poked .critter { transform-origin: 50% 62%; animation: twirl 0.8s cubic-bezier(.3, .6, .3, 1); }
 .tent, .fire, main:is([data-screen="camp"], [data-screen="done"]) .hero { cursor: pointer; }
 /* Every so often a critter in camp gives a little hop of its own. */
 @keyframes perk { 0%, 90%, 100% { translate: 0 0; } 93% { translate: 0 -16px; } 96% { translate: 0 0; } 98% { translate: 0 -6px; } }
@@ -675,7 +816,7 @@ main[data-screen="camp"] .hero, main[data-screen="done"] .hero { left: 24%; heig
   main[data-screen="menu"] .friends { left: 0; right: 0; }
   .cover { left: 2%; }
   main[data-screen="trail"] [data-formation="face"] .hero { left: 2%; height: 54%; }
-  main[data-screen="trail"] [data-formation="face"] .spot { right: 4%; bottom: 40%; height: 34%; }
+  main[data-screen="trail"] [data-formation="face"] .spot { right: 4%; bottom: 29%; height: 32%; }
   main[data-screen="trail"] [data-formation="face"] .bubble { left: 50%; }
 }
 

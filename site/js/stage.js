@@ -6,7 +6,10 @@
 import { berry, grumble, heart, paw, standIn, star, wordmark } from './art/bits.js';
 import { critterPicture, critterShadow } from './art/critters.js';
 import {
+  SEAM,
+  arena,
   asBackground,
+  canvasOf,
   bird,
   bolt,
   butterfly,
@@ -74,6 +77,7 @@ export class Stage {
     for (const each of this.main.querySelectorAll('.cloud')) each.innerHTML = cloud();
     this.find('.tent').innerHTML = tent();
     this.find('.cover').innerHTML = cover();
+
     this.find('.fire').innerHTML = campfire();
     this.find('.title').innerHTML = wordmark();
 
@@ -138,9 +142,21 @@ export class Stage {
     if (changed) this.bounce(pitched, 'lift', 450);
   }
 
-  /** How the hero and a critter stand: 'side' by side on the path, or 'face' to face, up close. */
+  /**
+   * How the hero and a critter stand: 'side' by side on the path, or 'face' to face in the
+   * arena, for the battle to capture it.
+   */
   formation(kind) {
     this.find('.stage').dataset.formation = kind;
+  }
+
+  get battling() {
+    return this.find('.stage').dataset.formation === 'face';
+  }
+
+  /** The whole picture shakes, as it does when something big lands. */
+  quake() {
+    this.bounce(this.find('.stage'), 'quake', 450);
   }
 
   /** The count on top: courage stars left, and how far along the trail this is. */
@@ -184,19 +200,50 @@ export class Stage {
       .finished.then(() => falling.remove());
   }
 
+  // Paints the arena for one kind of critter: its two halves, the things that critter's
+  // canvas is strewn with, rays that turn behind it, and sparks that drift up. The canvas
+  // and the rays are cut off at the bolt between the halves.
+  paint(kind) {
+    const { light, strewn } = canvasOf(kind);
+    const far = [...SEAM.map(([x, y]) => `${x}% ${y}%`), '100% 0'].join(', ');
+    // Strewn over the far half only, which is everywhere above the line from corner to corner.
+    const things = scatter(40, 21, 4)
+      .filter(([x, y]) => y * 100 < x * 100 - 9)
+      .map(
+        ([x, y, size, turn], at) =>
+          `<i style="left: ${fixed(x * 100)}%; top: ${fixed(y * 100)}%; width: ${fixed(4 + size * 5)}cqh; rotate: ${fixed(turn * 360)}deg; animation-delay: ${fixed(-size * 6)}s">${strewn[at % strewn.length]}</i>`,
+      )
+      .join('');
+    const sparks = scatter(14, 9)
+      .map(
+        ([x, y, pace]) =>
+          `<b style="left: ${fixed(x * 100)}%; top: ${fixed(40 + y * 60)}%; animation-duration: ${fixed(3 + pace * 3)}s; animation-delay: ${fixed(-pace * 5)}s"></b>`,
+      )
+      .join('');
+    const [red, green, blue] = [1, 3, 5].map((at) => Number.parseInt(light.slice(at, at + 2), 16));
+    const painted = this.find('.arena');
+    painted.style.setProperty('--ray', `rgb(${red} ${green} ${blue} / 0.2)`);
+    painted.style.setProperty('--light', light);
+    this.find('.spot').style.setProperty('--light', light);
+    painted.innerHTML = `${arena(kind)}<div class="canvas" style="clip-path: polygon(${far})">${things}</div>
+      <div class="rays" style="clip-path: polygon(${far})"><i></i></div>${sparks}`;
+  }
+
   /** Puts a critter on its spot, grumpy, with empty hearts over its head. */
   meet(critter, cheers) {
     this.critter = critter;
+    if (this.battling) this.paint(critter.kind);
     this.find('.name').textContent = critter.name;
     this.mood('grumpy', false);
     this.hearts(0, cheers);
   }
 
-  /** Changes the critter's face. It gives a little start as it does. */
+  /** Changes the critter's face. It gives a little start as it does, and turns right round for joy. */
   mood(mood, start = true) {
     const here = this.find('.critter-here');
     here.innerHTML = critterPicture(this.critter.kind, mood);
-    if (start) this.bounce(here, 'lift', 450);
+    if (mood === 'joy') this.bounce(here, 'twirl', 800);
+    else if (start) this.bounce(here, 'lift', 450);
   }
 
   hearts(full, of, fresh = 0) {
@@ -226,6 +273,7 @@ export class Stage {
     // Read the size, so the bubble's little entrance plays again for every question.
     void bubble.offsetWidth;
     bubble.classList.add('asking');
+    this.bounce(this.find('.critter-here'), 'speaking', 600);
   }
 
   hush() {
@@ -248,8 +296,10 @@ export class Stage {
   /** A right answer: hearts fill and float up, the critter lifts, and the hero jumps. */
   cheer(full, of, fresh) {
     this.hearts(full, of, fresh);
-    this.mood(full >= of ? 'happy' : 'warming');
+    this.mood(full >= of ? 'happy' : 'warming', false);
+    this.bounce(this.find('.critter-here'), this.battling ? 'hit' : 'glad', 700);
     this.jump();
+    if (this.battling) this.ring(...this.where(this.find('.critter-here'), 0.5, 0.55), false);
     const [x, y] = this.where(this.find('.critter-here'), 0.5, 0.3);
     this.sparks(x, y, fresh > 1 ? 16 : 8, ['#ff6b9a', '#ffc93c', '#fff']);
     for (let at = 0; at < (fresh > 1 ? 4 : 2); at += 1) {
@@ -275,6 +325,7 @@ export class Stage {
   grumble() {
     this.bounce(this.find('.critter-here'), 'shake', 420);
     this.flinch();
+    if (this.battling) this.struck();
     const cross = document.createElement('b');
     cross.className = 'cross';
     cross.innerHTML = grumble();
@@ -294,6 +345,51 @@ export class Stage {
   /** The hero takes a knock: a wrong answer, or the clock running out. */
   flinch() {
     this.bounce(this.find('.hero'), 'flinch', 450);
+  }
+
+  /** In a battle a miss is felt: the picture shakes and goes red for a moment. */
+  struck() {
+    this.quake();
+    if (this.calm) return;
+    this.find('.hurt').animate([{ opacity: 0 }, { opacity: 0.5 }, { opacity: 0 }], { duration: 420, easing: 'ease-out' });
+  }
+
+  // A ring of light round a place in the picture. It bursts outward, or closes in.
+  ring(x, y, closing) {
+    const ring = document.createElement('b');
+    ring.className = 'ring';
+    const small = 'translate(-50%, -50%) scale(0.2)';
+    const big = 'translate(-50%, -50%) scale(1.6)';
+    this.fly(
+      ring,
+      x,
+      y,
+      closing
+        ? [
+            { transform: big, opacity: 0 },
+            { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.4 },
+            { transform: small, opacity: 0.9 },
+          ]
+        : [
+            { transform: small, opacity: 0.9 },
+            { transform: big, opacity: 0 },
+          ],
+      { duration: closing ? 620 : 520, easing: closing ? 'ease-in' : 'ease-out' },
+    );
+  }
+
+  /** The critter is captured: rings of light close in on it, one after another, and it flashes. */
+  async capture() {
+    if (this.calm) return;
+    const [x, y] = this.where(this.find('.critter-here'), 0.5, 0.55);
+    for (let at = 0; at < 3; at += 1) {
+      this.ring(x, y, true);
+      await wait(170);
+    }
+    await wait(300);
+    this.bounce(this.find('.critter-here'), 'hit', 700);
+    this.find('.flash').animate([{ opacity: 0 }, { opacity: 0.7 }, { opacity: 0 }], { duration: 380, easing: 'ease-out' });
+    this.sparks(x, y, 18, ['#fff', '#ffe066', '#ff8be0', '#74f0ff']);
   }
 
   /** The hero jumps for joy. */
@@ -419,13 +515,14 @@ export class Stage {
     this.dust(...this.where(spot, 0.5, 0.97), 4);
   }
 
-  /** Says something big across the picture for a moment. */
-  async banner(words, ms) {
+  /** Says something big across the picture for a moment. A battle's words come down hard. */
+  async banner(words, ms, battle = false) {
     const banner = this.find('.banner');
     // A later banner takes the picture over, and this one leaves it alone.
     const mine = Symbol(words);
     this.bannered = mine;
     banner.textContent = words;
+    banner.classList.toggle('battle', battle);
     banner.classList.remove('up', 'down');
     void banner.offsetWidth;
     banner.classList.add('up');
