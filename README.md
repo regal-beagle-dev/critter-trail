@@ -62,8 +62,8 @@ tells every game to:
   goes straight to their camp. There is no "start new": a camp is a collection, and a slip
   of the finger shouldn't empty it.
 - **The hero is the player's own avatar, with a body that moves.** `jamma.figure` gives the
-  player as the arcade draws them, and the game asks it for a move by name: it walks along
-  the trail, jumps for a right answer, flinches at a wrong one, cheers a capture, slumps
+  player as the arcade draws them, and the game asks it for a move by name: it turns side
+  on and walks along the trail, jumps for a right answer, flinches at a wrong one, cheers a capture, slumps
   when a trail is lost, and waves when poked at camp. In the rain it holds the umbrella in
   its hand. On an arcade that doesn't have `jamma.figure` yet, the hero is the picture from
   `jamma.avatarUrl`, moved as a whole, as it was before.

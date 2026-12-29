@@ -154,6 +154,14 @@ export class Stage {
     this.figure?.play(move, how);
   }
 
+  /**
+   * Turns a hero with a body of its own to face the way it is going, or back to face out of
+   * the picture. An arcade whose players can't turn yet leaves the hero facing out.
+   */
+  face(way) {
+    this.figure?.facing?.(way);
+  }
+
   // On a trail in the rain, a hero with hands holds the umbrella in one of them.
   shelter() {
     if (!this.figure) return;
@@ -463,6 +471,7 @@ export class Stage {
     const hop = (across, up, squash) =>
       `translate(${across}cqw, ${-up}cqh) scale(${squash ? '1.08, 0.92' : '1, 1'})`;
     hero.classList.add('walking');
+    this.face('right');
     this.act('run');
     await Promise.all([
       hero.animate([{ translate: '-45cqw 0' }, { translate: '0 0' }], { duration: 800, easing: 'ease-out' })
@@ -482,6 +491,7 @@ export class Stage {
       ).finished,
     ]);
     hero.classList.remove('walking');
+    this.face('front');
     this.act('idle');
     this.dust(...this.where(spot, 0.5, 0.97), 4);
   }
@@ -505,6 +515,7 @@ export class Stage {
     behind.querySelector('.name').remove();
     spot.before(behind);
     hero.classList.add('walking');
+    this.face('right');
     this.act('walk');
     const steps = setInterval(() => {
       onStep();
@@ -532,6 +543,7 @@ export class Stage {
     }
     behind.remove();
     hero.classList.remove('walking');
+    this.face('front');
     this.act('idle');
   }
 
