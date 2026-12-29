@@ -270,6 +270,11 @@ main[data-screen="menu"] .stop { display: none; }
 .hero.flinch .walker { animation: flinch 0.45s ease-out; }
 /* Out of courage, the hero hangs their head. */
 .hero.down .walker { animation: none; transform: rotate(-7deg) translateY(1.5%); filter: saturate(0.55); transition: transform 0.5s ease, filter 0.5s ease; }
+/* A hero with a body of its own does all of that itself, and holds its own umbrella. */
+.hero.posed .walker, .hero.posed.down .walker { animation: none; transform: none; }
+.hero.posed .walker > .umbrella { display: none; }
+.hero.posed.walking::before { animation-duration: 0.38s; }
+.hero.posed.cheering::before { animation: shade-jump 0.88s ease-out 1; }
 /* An umbrella, on the trail when it rains. At camp there is the cover. */
 .walker > .umbrella { position: absolute; inset: 0; overflow: visible; opacity: 0; transition: opacity 0.8s ease; }
 main[data-screen="trail"] [data-sky="rainy"] .umbrella { opacity: 1; }

@@ -275,17 +275,25 @@ function sag(x) {
 
 /** An umbrella for the hero's hand, drawn on the same canvas as the arcade's avatars. */
 export function umbrella() {
-  const ribs = [116, 146, 176, 206, 236].map((x) => `M176 -22 L${x} 40`).join(' ');
-  return `<svg class="umbrella" viewBox="0 0 240 320" aria-hidden="true">
+  return `<svg class="umbrella" viewBox="0 0 240 320" aria-hidden="true">${brolly}</svg>`;
+}
+
+// The umbrella's handle ends at the hand of a player standing at rest.
+const ribs = [116, 146, 176, 206, 236].map((x) => `M176 -22 L${x} 40`).join(' ');
+const brolly = `
     <path d="M176 36 V212 q0 16 -14 16" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
     <path d="M176 36 V212 q0 16 -14 16" fill="none" stroke="#ffd43b" stroke-width="4" stroke-linecap="round"/>
     <path d="M56 40 Q176 -84 296 40 Q266 24 236 40 Q206 24 176 40 Q146 24 116 40 Q86 24 56 40 Z" fill="#ff6b6b"
       stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
     <path d="${ribs}" fill="none" stroke="#e03131" stroke-width="3"/>
     <path d="M96 12 Q124 -22 160 -30" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.4"/>
-    <circle cx="176" cy="-24" r="6" fill="#ffd43b" stroke="${INK}" stroke-width="4"/>
-  </svg>`;
-}
+    <circle cx="176" cy="-24" r="6" fill="#ffd43b" stroke="${INK}" stroke-width="4"/>`;
+
+/**
+ * The same umbrella for a hand to hold: upright, with the grip where 0,0 is, which is how
+ * the arcade's moving player is handed things.
+ */
+export const umbrellaInHand = () => `<g transform="translate(-176 -216)">${brolly}</g>`;
 
 /** A small bird, flying to the right, with a wing that beats. */
 export function bird(color = '#4dabf7') {
