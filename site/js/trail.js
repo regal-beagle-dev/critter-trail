@@ -3,8 +3,29 @@
 // A right answer cheers a critter up a notch, and a fast one two. A wrong answer, or time
 // running out, costs the hero a courage star. The trail is finished when every critter on
 // it is cheered up, and cut short when the stars run out.
+//
+// A critter is met side by side on the path, except for the one meeting that can make it a
+// friend. That one is a battle to capture it: face to face, in a place of its own, where a
+// fast answer earns nothing extra. It is won by being right.
 
-export const USUAL = { critters: 5, cheers: 3, stars: 3 };
+export const USUAL = { critters: 3, cheers: 5, stars: 3, faceOffs: 'on its last trail' };
+
+/** When there is a battle to capture a critter. */
+export const FACE_OFFS = ['on its last trail', 'never'];
+
+/**
+ * How each critter on a trail is met. Face to face is kept for the first meeting on this
+ * trail with a critter in `nearly`: one that cheering up once more makes a friend. Every
+ * other meeting is side by side.
+ */
+export function formations(met, nearly = [], faceOffs = USUAL.faceOffs) {
+  const seen = new Set();
+  return met.map(({ id }) => {
+    const first = !seen.has(id);
+    seen.add(id);
+    return faceOffs !== 'never' && first && nearly.includes(id) ? 'face' : 'side';
+  });
+}
 
 const RIGHT = 100;
 const FAST = 50;
@@ -26,9 +47,11 @@ export function lineUp(ready, length, random = Math.random) {
 }
 
 export class Trail {
-  constructor(ready, rules = USUAL, random = Math.random) {
+  /** `nearly` are the ids of the critters that are one trail from being friends. */
+  constructor(ready, rules = USUAL, nearly = [], random = Math.random) {
     this.rules = { ...USUAL, ...rules };
     this.met = lineUp(ready, this.rules.critters, random);
+    this.formed = formations(this.met, nearly, this.rules.faceOffs);
     this.at = 0;
     this.mood = 0;
     this.stars = this.rules.stars;
@@ -39,6 +62,11 @@ export class Trail {
   /** The critter being cheered up now. */
   get critter() {
     return this.met[Math.min(this.at, this.met.length - 1)];
+  }
+
+  /** How the critter being cheered up now is met: 'side' or 'face'. */
+  get formation() {
+    return this.formed[Math.min(this.at, this.formed.length - 1)];
   }
 
   /** Which critter this is on the trail, counted from 1. */
@@ -63,13 +91,17 @@ export class Trail {
     return this.mood >= this.rules.cheers;
   }
 
-  /** A right answer. Says how many notches it cheered the critter up. */
+  /**
+   * A right answer. Says how many notches it cheered the critter up: one, or two for a fast
+   * one. Face to face nothing counts as fast.
+   */
   right(fast = false) {
     if (this.over || this.cheeredUp) return 0;
     const before = this.mood;
+    const quick = fast && this.formation === 'side';
     this.tally.right += 1;
-    if (fast) this.tally.fast += 1;
-    this.mood = Math.min(this.rules.cheers, this.mood + (fast ? 2 : 1));
+    if (quick) this.tally.fast += 1;
+    this.mood = Math.min(this.rules.cheers, this.mood + (quick ? 2 : 1));
     return this.mood - before;
   }
 

@@ -1,19 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CRITTERS } from '../site/js/cast.js';
-import { lineUp, Trail, USUAL } from '../site/js/trail.js';
+import { formations, lineUp, Trail, USUAL } from '../site/js/trail.js';
 
-const [dotty, tenner, fiver] = CRITTERS;
+const [dotty, tenner, starry] = CRITTERS;
 const cheerUp = (trail) => {
   while (!trail.cheeredUp) trail.right();
   trail.moveOn();
 };
 
-test('a trail is five critters, three cheers each and three courage stars', () => {
-  assert.deepEqual(USUAL, { critters: 5, cheers: 3, stars: 3 });
+test('a trail is three critters, five cheers each and three courage stars', () => {
+  assert.deepEqual(USUAL, { critters: 3, cheers: 5, stars: 3, faceOffs: 'on its last trail' });
   const trail = new Trail(CRITTERS);
 
-  assert.equal(trail.length, 5);
+  assert.equal(trail.length, 3);
   assert.equal(trail.stars, 3);
   assert.equal(trail.number, 1);
   assert.equal(trail.over, false);
@@ -21,8 +21,8 @@ test('a trail is five critters, three cheers each and three courage stars', () =
 
 test('everyone the player is ready for is met at least once while there is room', () => {
   for (let run = 0; run < 200; run += 1) {
-    const met = lineUp([dotty, tenner, fiver], 5);
-    for (const critter of [dotty, tenner, fiver]) assert.ok(met.includes(critter));
+    const met = lineUp([dotty, tenner, starry], 5);
+    for (const critter of [dotty, tenner, starry]) assert.ok(met.includes(critter));
   }
 });
 
@@ -34,7 +34,7 @@ test('the same critter is never met twice running when there is another', () => 
 });
 
 test('a player ready for one critter meets it all the way along', () => {
-  assert.deepEqual(lineUp([fiver], 4), [fiver, fiver, fiver, fiver]);
+  assert.deepEqual(lineUp([starry], 4), [starry, starry, starry, starry]);
 });
 
 test('a trail shorter than the critters there are meets only that many', () => {
@@ -48,6 +48,8 @@ test('a right answer cheers a critter up one notch, and a fast one two', () => {
   assert.equal(trail.mood, 1);
   assert.equal(trail.right(true), 2);
   assert.equal(trail.mood, 3);
+  assert.equal(trail.cheeredUp, false);
+  assert.equal(trail.right(true), 2);
   assert.equal(trail.cheeredUp, true);
 });
 
@@ -90,12 +92,13 @@ test('a wrong answer and time running out each cost a star, and the critter stay
 test('with every critter cheered up the trail is won', () => {
   const trail = new Trail(CRITTERS);
 
-  for (let critter = 0; critter < 5; critter += 1) cheerUp(trail);
+  for (let critter = 0; critter < 3; critter += 1) cheerUp(trail);
 
   assert.equal(trail.won, true);
   assert.equal(trail.over, true);
   assert.equal(trail.result.outcome, 'won');
-  assert.equal(trail.result.stats.cheered, 5);
+  assert.equal(trail.result.stats.cheered, 3);
+  assert.equal(trail.result.stats.right, 15);
 });
 
 test('out of stars the trail is over, and keeps the critters cheered up so far', () => {
@@ -137,4 +140,55 @@ test('a grown-up can make a trail longer, the cheering shorter, and the rest sta
   assert.equal(trail.length, 8);
   assert.equal(trail.rules.cheers, 2);
   assert.equal(trail.stars, 3);
+});
+
+test('a grown-up can give more courage, or less', () => {
+  const brave = new Trail(CRITTERS, { stars: 6 });
+  const careful = new Trail(CRITTERS, { stars: 1 });
+
+  assert.equal(brave.stars, 6);
+  careful.wrong();
+  assert.equal(careful.over, true);
+});
+
+test('a critter is met face to face only when cheering it up would make it a friend', () => {
+  const met = [dotty, tenner, starry];
+
+  assert.deepEqual(formations(met), ['side', 'side', 'side']);
+  assert.deepEqual(formations(met, ['tenner']), ['side', 'face', 'side']);
+  assert.deepEqual(formations(met, ['dotty', 'starry']), ['face', 'side', 'face']);
+  assert.deepEqual(formations([], ['dotty']), []);
+});
+
+test('met twice on one trail, it is face to face the first time only', () => {
+  assert.deepEqual(formations([dotty, tenner, dotty], ['dotty']), ['face', 'side', 'side']);
+});
+
+test('a grown-up can have no critter met face to face', () => {
+  assert.deepEqual(formations([dotty, tenner], ['dotty', 'tenner'], 'never'), ['side', 'side']);
+});
+
+test('how a critter is met follows the hero along the trail', () => {
+  const trail = new Trail([dotty], { critters: 2 }, ['dotty']);
+
+  assert.equal(trail.formation, 'face');
+  cheerUp(trail);
+  assert.equal(trail.formation, 'side');
+  cheerUp(trail);
+  assert.equal(trail.won, true);
+  assert.equal(trail.formation, 'side');
+});
+
+test('face to face a fast answer earns nothing extra', () => {
+  const trail = new Trail([dotty], { critters: 2, cheers: 4 }, ['dotty']);
+
+  assert.equal(trail.right(true), 1);
+  assert.equal(trail.right(true), 1);
+  assert.equal(trail.tally.fast, 0);
+  assert.equal(trail.score, 200);
+
+  cheerUp(trail);
+  // The same critter again, side by side, and fast counts as it always did.
+  assert.equal(trail.right(true), 2);
+  assert.equal(trail.tally.fast, 1);
 });
