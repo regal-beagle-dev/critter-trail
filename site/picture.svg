@@ -1,19 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
   <title>Critter Trail</title>
-  <rect width="200" height="200" rx="28" fill="#8fd3ff"/>
-  <circle cx="38" cy="38" r="20" fill="#ffe066" stroke="#f5b82e" stroke-width="4"/>
-  <path d="M0 132 Q50 96 100 126 T200 122 L200 200 L0 200 Z" fill="#7fcf86"/>
-  <path d="M0 158 Q60 136 120 156 T200 152 L200 200 L0 200 Z" fill="#58b85e"/>
-  <ellipse cx="100" cy="178" rx="50" ry="7" fill="#1d2136" opacity="0.18"/>
-  <ellipse cx="68" cy="172" rx="8" ry="5" fill="#1d2136"/><ellipse cx="132" cy="172" rx="8" ry="5" fill="#1d2136"/>
-  <path d="M48 138 A52 50 0 0 1 152 138 Q152 174 100 174 Q48 174 48 138 Z" fill="#e5484d" stroke="#1d2136" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M100 100 L100 174" stroke="#1d2136" stroke-width="4"/>
-  <circle cx="100" cy="118" r="7" fill="#1d2136"/><circle cx="78" cy="126" r="6" fill="#1d2136"/><circle cx="122" cy="126" r="6" fill="#1d2136"/>
-  <circle cx="86" cy="150" r="6" fill="#1d2136"/><circle cx="114" cy="150" r="6" fill="#1d2136"/>
-  <path d="M88 66 Q76 40 64 44" fill="none" stroke="#1d2136" stroke-width="5" stroke-linecap="round"/><circle cx="62" cy="44" r="6" fill="#1d2136"/>
-  <path d="M112 66 Q124 40 136 44" fill="none" stroke="#1d2136" stroke-width="5" stroke-linecap="round"/><circle cx="138" cy="44" r="6" fill="#1d2136"/>
-  <path d="M66 100 A34 32 0 0 1 134 100 Q134 110 100 110 Q66 110 66 100 Z" fill="#2b2f45" stroke="#1d2136" stroke-width="5" stroke-linejoin="round"/>
-  <ellipse cx="87" cy="86" rx="9" ry="10" fill="#fff"/><circle cx="87" cy="87" r="4.6" fill="#1d2136"/>
-  <ellipse cx="113" cy="86" rx="9" ry="10" fill="#fff"/><circle cx="113" cy="87" r="4.6" fill="#1d2136"/>
-  <path d="M91 99 Q100 107 109 99" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="meadow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8fd3ff"/>
+      <stop offset="0.42" stop-color="#c9ecff"/>
+      <stop offset="0.42" stop-color="#7fcf86"/>
+      <stop offset="1" stop-color="#4fa860"/>
+    </linearGradient>
+  </defs>
+  <rect width="200" height="200" rx="28" fill="url(#meadow)"/>
+  <path d="M0 84 Q40 60 84 80 T160 74 T200 82 V100 H0 Z" fill="#a5d9b3"/>
+
+  <!-- Three trails, winding up the meadow from the bottom edge to the hills. -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M30 204 C10 168 70 156 46 124 C34 108 52 96 44 84" stroke="#c9a567" stroke-width="15"/>
+    <path d="M30 204 C10 168 70 156 46 124 C34 108 52 96 44 84" stroke="#e9c98f" stroke-width="10"/>
+    <path d="M104 204 C132 176 78 164 100 136 C114 118 92 104 102 86" stroke="#c9a567" stroke-width="15"/>
+    <path d="M104 204 C132 176 78 164 100 136 C114 118 92 104 102 86" stroke="#e9c98f" stroke-width="10"/>
+    <path d="M176 204 C196 172 140 160 160 130 C172 112 150 100 160 82" stroke="#c9a567" stroke-width="15"/>
+    <path d="M176 204 C196 172 140 160 160 130 C172 112 150 100 160 82" stroke="#e9c98f" stroke-width="10"/>
+    <g stroke="#c9a567" stroke-width="3.5" stroke-dasharray="1 11">
+      <path d="M30 204 C10 168 70 156 46 124 C34 108 52 96 44 84"/>
+      <path d="M104 204 C132 176 78 164 100 136 C114 118 92 104 102 86"/>
+      <path d="M176 204 C196 172 140 160 160 130 C172 112 150 100 160 82"/>
+    </g>
+  </g>
+
+  <!-- C T, drawn as strokes so it looks the same on every computer. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#1d2136" stroke-width="34">
+      <path d="M88 52 A36 40 0 1 0 88 118"/>
+      <path d="M112 40 H176 M144 40 V130"/>
+    </g>
+    <g stroke="#f08c00" stroke-width="20">
+      <path d="M88 52 A36 40 0 1 0 88 118"/>
+      <path d="M112 40 H176 M144 40 V130"/>
+    </g>
+    <g stroke="#ffd43b" stroke-width="14">
+      <path d="M88 52 A36 40 0 1 0 88 118"/>
+      <path d="M112 40 H176 M144 40 V130"/>
+    </g>
+    <path d="M40 66 A30 34 0 0 1 62 44 M120 36 H140" stroke="#fff" stroke-width="5" opacity="0.7"/>
+  </g>
 </svg>
