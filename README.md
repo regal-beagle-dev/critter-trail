@@ -35,7 +35,7 @@ answers cheer it up. Cheer a critter up on enough trails and it comes to live at
   Three sit by the fire, and the book has them all: who is a friend, who has been met and
   how many trails they have been cheered up on, and who is still a shape with a question
   mark. Pressing one in the book brings it to the fire.
-- **The camp answers a touch.** A critter hops, the hero jumps, the fire throws sparks, and
+- **The camp answers a touch.** A critter hops, the hero waves, the fire throws sparks, and
   the tent changes: a ridge tent, a dome, or a striped bell tent. Anywhere else it is the
   sky's turn: butterflies and birds on a sunny day, a shooting star at night, thunder and
   lightning in the rain.
@@ -61,7 +61,12 @@ tells every game to:
 - It opens on **"Who is playing?"**, with each player drawn beside their name. Picking one
   goes straight to their camp. There is no "start new": a camp is a collection, and a slip
   of the finger shouldn't empty it.
-- **The hero on the trail is the player's own avatar**, from `jamma.avatarUrl`.
+- **The hero is the player's own avatar, with a body that moves.** `jamma.figure` gives the
+  player as the arcade draws them, and the game asks it for a move by name: it walks along
+  the trail, jumps for a right answer, flinches at a wrong one, cheers a capture, slumps
+  when a trail is lost, and waves when poked at camp. In the rain it holds the umbrella in
+  its hand. On an arcade that doesn't have `jamma.figure` yet, the hero is the picture from
+  `jamma.avatarUrl`, moved as a whole, as it was before.
 - **The arcade says what is asked.** The game asks `jamma.math()` for the facts whoever is
   playing practices, and every question comes from `math.ask`. The only narrowing a
   critter does is to its own times tables, so a player only meets the critters whose facts

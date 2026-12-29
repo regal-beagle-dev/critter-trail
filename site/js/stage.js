@@ -24,6 +24,7 @@ import {
   sun,
   tent,
   umbrella,
+  umbrellaInHand,
 } from './art/scene.js';
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -119,20 +120,48 @@ export class Stage {
 
   show(screen) {
     this.main.dataset.screen = screen;
+    this.shelter();
   }
 
   /** The sky that is out: sunny, night or rainy. The change takes a moment, like weather. */
   sky(sky) {
     this.find('.stage').dataset.sky = sky;
+    this.shelter();
   }
 
-  /** Who walks the trail: the player's own picture, or a stand-in, with an umbrella for rain. */
-  hero(picture) {
+  /**
+   * Who walks the trail, with an umbrella for rain. A newer arcade gives a `figure`: the
+   * player with a body that walks, jumps and slumps by itself. Without one it is the
+   * player's picture, or a stand-in, and the style sheet moves it as a whole.
+   */
+  hero(picture, figure) {
     const walker = this.find('.walker');
+    this.figure?.stop();
+    this.figure = figure;
+    this.sheltered = false;
     walker.replaceChildren();
-    if (picture) walker.append(picture);
+    if (figure) walker.append(figure.element);
+    else if (picture) walker.append(picture);
     else walker.innerHTML = standIn();
     walker.insertAdjacentHTML('beforeend', umbrella());
+    this.find('.hero').classList.toggle('posed', Boolean(figure));
+    this.act('idle');
+    this.shelter();
+  }
+
+  /** Asks a hero with a body of its own for a move. Any other hero has no moves to ask for. */
+  act(move, how) {
+    this.figure?.play(move, how);
+  }
+
+  // On a trail in the rain, a hero with hands holds the umbrella in one of them.
+  shelter() {
+    if (!this.figure) return;
+    const raining =
+      this.main.dataset.screen === 'trail' && this.find('.stage').dataset.sky === 'rainy';
+    if (raining === this.sheltered) return;
+    this.sheltered = raining;
+    this.figure.hold(raining ? umbrellaInHand() : null);
   }
 
   /** Pitches the camp's tent. A tent just changed lands with a little bounce. */
@@ -345,6 +374,7 @@ export class Stage {
   /** The hero takes a knock: a wrong answer, or the clock running out. */
   flinch() {
     this.bounce(this.find('.hero'), 'flinch', 450);
+    this.act('flinch', { next: 'idle' });
   }
 
   /** In a battle a miss is felt: the picture shakes and goes red for a moment. */
@@ -380,6 +410,7 @@ export class Stage {
 
   /** The critter is captured: rings of light close in on it, one after another, and it flashes. */
   async capture() {
+    this.act('cheer', { next: 'idle' });
     if (this.calm) return;
     const [x, y] = this.where(this.find('.critter-here'), 0.5, 0.55);
     for (let at = 0; at < 3; at += 1) {
@@ -395,11 +426,21 @@ export class Stage {
   /** The hero jumps for joy. */
   jump() {
     this.bounce(this.find('.hero'), 'cheering', 1100);
+    this.act('jump', { next: 'idle' });
+  }
+
+  /** The hero says hello, to whoever poked them at camp. */
+  hello() {
+    if (this.figure) this.act('wave', { next: 'idle' });
+    else this.jump();
   }
 
   /** The hero hangs their head when a trail is lost, and lifts it again at camp. */
   slump(down) {
-    this.find('.hero').classList.toggle('down', down);
+    const hero = this.find('.hero');
+    if (hero.classList.contains('down') === down) return;
+    hero.classList.toggle('down', down);
+    this.act(down ? 'slump' : 'idle');
   }
 
   /** Puts up the card that says a trail is over, or takes it down. */
@@ -422,6 +463,7 @@ export class Stage {
     const hop = (across, up, squash) =>
       `translate(${across}cqw, ${-up}cqh) scale(${squash ? '1.08, 0.92' : '1, 1'})`;
     hero.classList.add('walking');
+    this.act('run');
     await Promise.all([
       hero.animate([{ translate: '-45cqw 0' }, { translate: '0 0' }], { duration: 800, easing: 'ease-out' })
         .finished,
@@ -440,6 +482,7 @@ export class Stage {
       ).finished,
     ]);
     hero.classList.remove('walking');
+    this.act('idle');
     this.dust(...this.where(spot, 0.5, 0.97), 4);
   }
 
@@ -462,6 +505,7 @@ export class Stage {
     behind.querySelector('.name').remove();
     spot.before(behind);
     hero.classList.add('walking');
+    this.act('walk');
     const steps = setInterval(() => {
       onStep();
       this.dust(...this.where(hero, 0.35, 0.96), 1);
@@ -488,6 +532,7 @@ export class Stage {
     }
     behind.remove();
     hero.classList.remove('walking');
+    this.act('idle');
   }
 
   /**

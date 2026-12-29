@@ -460,7 +460,8 @@ async function enterCamp(who) {
   if (player) await jamma.pick(player.id);
   const [saved, picture] = await Promise.all([jamma?.load(), pictureOf(player), learn()]);
   camp = readCamp(saved);
-  stage.hero(picture);
+  // A newer arcade gives the player a body that moves. An older one only draws them.
+  stage.hero(picture, jamma?.figure?.(player));
   showCamp();
 }
 
@@ -495,7 +496,7 @@ function poke(event) {
     return;
   }
   if (event.target.closest('.hero')) {
-    stage.jump();
+    stage.hello();
     sounds.play('right');
     return;
   }
