@@ -5,6 +5,7 @@ import {
   bringToFire,
   byTheFire,
   isFriend,
+  nearlyFriends,
   nextTent,
   pawsFor,
   readCamp,
@@ -158,4 +159,17 @@ test('the tents come round in turn', () => {
   });
 
   assert.deepEqual(pitched, [...TENTS.slice(1), TENTS[0]]);
+});
+
+test('a critter one trail from being a friend is nearly one', () => {
+  const camp = readCamp({ critters: { dotty: { cheered: 2 }, tenner: { cheered: 1 }, starry: { cheered: 3 } } });
+
+  assert.deepEqual(nearlyFriends(camp, ALL), ['dotty']);
+  assert.deepEqual(nearlyFriends(camp, ALL, 2), ['tenner']);
+});
+
+test('when one trail makes a friend, every critter not yet a friend is nearly one', () => {
+  const camp = readCamp({ critters: { dotty: { cheered: 1 } } });
+
+  assert.deepEqual(nearlyFriends(camp, ALL, 1), ['tenner', 'starry', 'chip', 'twig']);
 });

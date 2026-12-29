@@ -29,6 +29,12 @@ const TUNES = {
   // A trail lost: four notes going down, the last one long.
   lost: tune([['g4', 0, 0.3], ['fs4', 0.32, 0.3], ['f4', 0.64, 0.3], ['e4', 0.96, 0.9]], 'triangle', 0.18),
   whoosh: tune([['c5', 0, 0.06], ['g5', 0.05, 0.06], ['c6', 0.1, 0.14]], 'sine', 0.08),
+  // A battle begins: a rumble under three low notes.
+  battle: [
+    rumble(0, 1.1, 0.3),
+    ...tune([['c4', 0.05, 0.2], ['c4', 0.3, 0.2], ['g4', 0.55, 0.55]], 'sawtooth', 0.09),
+  ],
+  hit: [rumble(0, 0.18, 0.25), ...tune([['c6', 0, 0.06], ['e6', 0.05, 0.1]], 'square', 0.05)],
   poke: tune([['c5', 0, 0.05], ['g5', 0.05, 0.1]], 'triangle', 0.1),
   pitch: tune([['g4', 0, 0.06], ['c5', 0.07, 0.12]], 'triangle', 0.12),
   flutter: tune([['e6', 0, 0.04], ['g6', 0.05, 0.04], ['e6', 0.1, 0.06]], 'sine', 0.05),

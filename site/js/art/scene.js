@@ -300,6 +300,105 @@ export function bird(color = '#4dabf7') {
   </svg>`;
 }
 
+// The line the arena is split along, from its top left corner to its bottom right, as shares
+// of its size. The same turns cut the picture and the light that falls on the far half.
+export const SEAM = [
+  [0, 0],
+  [20, 13],
+  [15, 24],
+  [42, 37],
+  [36, 49],
+  [63, 60],
+  [57, 72],
+  [84, 83],
+  [79, 93],
+  [100, 100],
+];
+
+// The small things a canvas is strewn with, each drawn on a 24 by 24 square.
+const MOTIFS = {
+  dot: (color) => `<circle cx="12" cy="12" r="9" fill="${color}"/>`,
+  ring: (color) => `<ellipse cx="12" cy="12" rx="10" ry="6" fill="none" stroke="${color}" stroke-width="3"/>`,
+  bubble: (color) =>
+    `<circle cx="12" cy="12" r="9" fill="none" stroke="${color}" stroke-width="3"/><circle cx="8.5" cy="8.5" r="2.2" fill="${color}"/>`,
+  shard: (color) => `<path d="M12 1 L20 14 L12 23 L4 14 Z" fill="${color}"/>`,
+  leaf: (color) => `<path d="M3 20 Q3 5 21 3 Q21 19 3 20 Z" fill="${color}"/>`,
+  tile: (color) => `<rect x="3" y="3" width="18" height="18" rx="3" fill="${color}"/>`,
+  cloudlet: (color) => `<path d="M5 19 a5 5 0 0 1 1 -10 a6 6 0 0 1 11 -1 a5 5 0 0 1 1 11 Z" fill="${color}"/>`,
+  drop: (color) => `<path d="M12 2 Q20 13 20 16 A8 8 0 0 1 4 16 Q4 13 12 2 Z" fill="${color}"/>`,
+  hex: (color) => `<path d="M12 2 L21 7 V17 L12 22 L3 17 V7 Z" fill="none" stroke="${color}" stroke-width="3" stroke-linejoin="round"/>`,
+  seed: (color) => `<path d="M12 3 Q19 13 12 21 Q5 13 12 3 Z" fill="${color}"/>`,
+  flame: (color) => `<path d="M12 1 C16 8 21 11 19 17 C17 23 7 23 5 17 C3 12 9 9 12 1 Z" fill="${color}"/>`,
+  star: (color) => `<path d="M12 1 l3 7.5 l8 0.8 l-6 5.4 l1.8 7.8 l-6.8 -4.2 l-6.8 4.2 l1.8 -7.8 l-6 -5.4 l8 -0.8 Z" fill="${color}"/>`,
+  petal: (color) => `<ellipse cx="12" cy="12" rx="5" ry="10" fill="${color}"/>`,
+  flake: (color) =>
+    `<path d="M12 2 V22 M2 12 H22 M5 5 L19 19 M19 5 L5 19" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>`,
+};
+
+// Each kind of critter's own canvas, for the far half of the arena: the color it is near
+// the bolt and far from it, the color of its light, and what it is strewn with.
+const CANVASES = {
+  ladybug: { near: '#a3262f', far: '#3d0c14', light: '#ffa8a8', motif: 'dot', strewn: ['#1d2136'] },
+  frog: { near: '#237a4b', far: '#0b2e22', light: '#b2f2bb', motif: 'ring', strewn: ['#8ce99a'] },
+  starfish: { near: '#0f5c9c', far: '#06203f', light: '#ffd8a8', motif: 'bubble', strewn: ['#a5d8ff'] },
+  rock: { near: '#56627a', far: '#1f2533', light: '#e9ecef', motif: 'shard', strewn: ['#adb5bd'] },
+  tree: { near: '#2f7a42', far: '#0f2b1a', light: '#d8f5a2', motif: 'leaf', strewn: ['#8ce99a', '#ffc2d4'] },
+  robot: { near: '#43358c', far: '#16123a', light: '#d0bfff', motif: 'tile', strewn: ['#9f8cf0', '#ffd43b'] },
+  crystal: { near: '#8a2379', far: '#2a0a33', light: '#ffc4de', motif: 'shard', strewn: ['#ff9ecb', '#ffe0ee'] },
+  cloud: { near: '#52688a', far: '#1c2740', light: '#e7f5ff', motif: 'cloudlet', strewn: ['#dbe4ff'] },
+  drop: { near: '#1767b0', far: '#0a2548', light: '#a5d8ff', motif: 'drop', strewn: ['#74c0fc'] },
+  bee: { near: '#b4700c', far: '#3d2306', light: '#ffe066', motif: 'hex', strewn: ['#ffd43b'] },
+  octopus: { near: '#0c7887', far: '#062b36', light: '#99e9f2', motif: 'bubble', strewn: ['#66d9e8'] },
+  melon: { near: '#a3243f', far: '#1f4d2a', light: '#ffc9c9', motif: 'seed', strewn: ['#1d2136'] },
+  flame: { near: '#b8300c', far: '#3a0d05', light: '#ffd43b', motif: 'flame', strewn: ['#ff922b', '#ffd43b'] },
+  mushroom: { near: '#74229a', far: '#250a36', light: '#eebefa', motif: 'dot', strewn: ['#fff4e6'] },
+  moon: { near: '#22337f', far: '#0a0f33', light: '#fff3bf', motif: 'star', strewn: ['#ffe58f'] },
+  snail: { near: '#6a23ad', far: '#1a0b3d', light: '#ff8be0', motif: 'tile', strewn: ['#ff8fa3', '#74c0fc', '#ffd43b', '#b197fc'] },
+  sunflower: { near: '#b07d0c', far: '#4a3205', light: '#fff3bf', motif: 'petal', strewn: ['#ffd43b'] },
+  snowman: { near: '#2f76ad', far: '#0d2a48', light: '#e7f5ff', motif: 'flake', strewn: ['#d0ebff'] },
+  bat: { near: '#352d78', far: '#0c0a26', light: '#d0bfff', motif: 'star', strewn: ['#9aa0f0'] },
+};
+
+const PLAIN = { near: '#5f1f9c', far: '#1a0b3d', light: '#ffe066', motif: 'star', strewn: ['#ffe066'] };
+
+/** A kind of critter's canvas: its light, and the things it is strewn with, one for each color. */
+export function canvasOf(kind) {
+  const { light, motif, strewn } = CANVASES[kind] ?? PLAIN;
+  return {
+    light,
+    strewn: strewn.map((color) => `<svg viewBox="0 0 24 24" aria-hidden="true">${MOTIFS[motif](color)}</svg>`),
+  };
+}
+
+/**
+ * The arena, where a critter is captured: a dark place in two halves with a bolt of light
+ * between them. The near half, below, is the hero's. The far half, above, is the critter's,
+ * and is painted in that kind of critter's colors.
+ */
+export function arena(kind) {
+  const { near, far, light } = CANVASES[kind] ?? PLAIN;
+  const seam = SEAM.map(([x, y]) => `${x},${y}`).join(' ');
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <linearGradient id="arena-near" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="#0a2748"/><stop offset="1" stop-color="#1c5aa6"/>
+      </linearGradient>
+      <linearGradient id="arena-far" x1="0" y1="1" x2="1" y2="0">
+        <stop offset="0" stop-color="${near}"/><stop offset="1" stop-color="${far}"/>
+      </linearGradient>
+    </defs>
+    <polygon points="${seam} 0,100" fill="url(#arena-near)"/>
+    <polygon points="${seam} 100,0" fill="url(#arena-far)"/>
+    <polyline points="${seam}" fill="none" stroke="${light}" stroke-width="14" stroke-linejoin="round" opacity="0.3"
+      vector-effect="non-scaling-stroke"/>
+    <polyline class="bolt" points="${seam}" fill="none" stroke="${light}" stroke-width="5" stroke-linejoin="round"
+      vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
+/** Every kind of critter that has a canvas of its own. */
+export const CANVASED = Object.keys(CANVASES);
+
 /** A fork of lightning. */
 export function bolt() {
   return `<svg viewBox="0 0 60 200" preserveAspectRatio="none" aria-hidden="true">

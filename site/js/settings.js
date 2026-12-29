@@ -4,7 +4,7 @@
 // they like best. A grown-up's
 // are the arcade's settings for this game, for everyone or for one player: how long a trail
 // is, how much cheering a critter takes, how much courage there is, how many trails make a
-// friend, how long there is to answer, and how often a critter is met face to face.
+// friend, how long there is to answer, and whether a critter's last trail is a battle.
 
 import { TRAILS_TO_BEFRIEND } from './camp.js';
 import { SKIES } from './sky.js';

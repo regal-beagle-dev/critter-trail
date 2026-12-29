@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { KINDS, MOODS, critterPicture, critterShadow } from '../site/js/art/critters.js';
+import { CANVASED, arena, canvasOf } from '../site/js/art/scene.js';
 import { CRITTERS, critterCalled, practicing, pressKind, questionFrom, readyFor, SIGNS } from '../site/js/cast.js';
 import { localMath } from '../site/js/facts.js';
 import { CHOICES, RULES, keepSky, rulesFrom, skyChosen } from '../site/js/settings.js';
@@ -80,11 +81,11 @@ const asked = (id, math, times = 600) =>
 // The numbers in a question, such as the 7 and the 8 of `7 × 8`.
 const numbers = (question) => question.split(' ').map(Number).filter(Number.isInteger);
 
-test('there are thirteen critters, with at least two for every kind of fact the arcade keeps', () => {
-  assert.equal(CRITTERS.length, 13);
+test('there are nineteen critters, with at least three for every kind of fact the arcade keeps', () => {
+  assert.equal(CRITTERS.length, 19);
   assert.deepEqual([...new Set(CRITTERS.map((each) => each.skill))].sort(), Object.keys(SIGNS).sort());
   for (const skill of Object.keys(SIGNS)) {
-    assert.ok(CRITTERS.filter((each) => each.skill === skill).length >= 2, skill);
+    assert.ok(CRITTERS.filter((each) => each.skill === skill).length >= 3, skill);
   }
   assert.equal(critterCalled('tenner').name, 'Tenner');
   assert.equal(critterCalled('nobody'), undefined);
@@ -98,10 +99,10 @@ test('every critter has a name of its own and a picture in every mood', () => {
   for (const { kind } of CRITTERS) {
     for (const mood of MOODS) {
       const picture = critterPicture(kind, mood);
-      assert.match(picture, new RegExp(`class="critter mood-${mood}"`));
+      assert.match(picture, new RegExp(`class="critter kind-${kind} mood-${mood}"`));
       assert.doesNotMatch(picture, /undefined|NaN/);
     }
-    assert.match(critterShadow(kind), /class="critter unknown"/);
+    assert.match(critterShadow(kind), new RegExp(`class="critter kind-${kind} unknown"`));
   }
   assert.equal(critterPicture('dragon'), '');
 });
@@ -110,7 +111,10 @@ test('no critter makes the numbers smaller than a grown-up set them', () => {
   for (const critter of CRITTERS) assert.equal(critter.narrow?.upTo, undefined, critter.id);
 
   const big = arcadeMath({ count: 20, add: 100, subtract: 100 });
-  for (const [id, least] of [['dotty', 20], ['puff', 20], ['tenner', 100], ['twig', 100], ['chip', 100], ['drip', 100]]) {
+  const reaches = { 'math.count': 20, 'math.add': 100, 'math.subtract': 100 };
+  const sized = CRITTERS.filter((each) => reaches[each.skill]).map((each) => [each.id, reaches[each.skill]]);
+  assert.equal(sized.length, 12);
+  for (const [id, least] of sized) {
     const biggest = Math.max(...asked(id, big, 3000).flatMap((each) => [Number(each.correct), ...numbers(each.question)]));
     assert.equal(biggest, least, `${id} should reach ${least}`);
   }
@@ -120,11 +124,13 @@ test('no critter asks past what a grown-up set', () => {
   const little = arcadeMath(LITTLE);
   const middle = arcadeMath(MIDDLE);
 
-  for (const each of [...asked('dotty', little), ...asked('puff', little)]) assert.ok(each.count <= 10);
-  for (const each of [...asked('tenner', little), ...asked('twig', little)]) assert.ok(Number(each.correct) <= 5);
-  for (const each of [...asked('tenner', middle), ...asked('twig', middle)]) assert.ok(Number(each.correct) <= 20);
-  for (const each of [...asked('chip', middle), ...asked('drip', middle)]) {
-    assert.ok(Math.max(...numbers(each.question)) <= 20);
+  const who = (skill) => CRITTERS.filter((each) => each.skill === skill).map((each) => each.id);
+
+  for (const id of who('math.count')) for (const each of asked(id, little)) assert.ok(each.count <= 10);
+  for (const id of who('math.add')) for (const each of asked(id, little)) assert.ok(Number(each.correct) <= 5);
+  for (const id of who('math.add')) for (const each of asked(id, middle)) assert.ok(Number(each.correct) <= 20);
+  for (const id of who('math.subtract')) {
+    for (const each of asked(id, middle)) assert.ok(Math.max(...numbers(each.question)) <= 20);
   }
 });
 
@@ -160,8 +166,26 @@ test('a critter that loves some tables asks only the ones the kid practices', ()
 });
 
 test('a kindergartner, a second grader and a third grader each meet their own critters', () => {
-  assert.deepEqual(ids(readyFor(arcadeMath(LITTLE))), ['dotty', 'tenner', 'twig', 'puff']);
-  assert.deepEqual(ids(readyFor(arcadeMath(MIDDLE))), ['tenner', 'chip', 'twig', 'drip']);
+  assert.deepEqual(ids(readyFor(arcadeMath(LITTLE))), [
+    'dotty',
+    'tenner',
+    'twig',
+    'puff',
+    'button',
+    'luna',
+    'disco',
+    'petal',
+  ]);
+  assert.deepEqual(ids(readyFor(arcadeMath(MIDDLE))), [
+    'tenner',
+    'chip',
+    'twig',
+    'drip',
+    'disco',
+    'petal',
+    'flurry',
+    'echo',
+  ]);
   assert.deepEqual(ids(readyFor(arcadeMath(BIG))), [
     'tenner',
     'starry',
@@ -173,6 +197,10 @@ test('a kindergartner, a second grader and a third grader each meet their own cr
     'buzz',
     'octo',
     'slice',
+    'disco',
+    'petal',
+    'flurry',
+    'echo',
   ]);
 });
 
@@ -206,7 +234,7 @@ test('a trail about some kinds of fact meets only their critters and asks only t
   const sums = practicing(localMath(), ['math.add']);
 
   assert.deepEqual(sums.skills.map((each) => each.skill), ['math.add']);
-  assert.deepEqual(readyFor(sums).map((each) => each.id), ['tenner', 'twig']);
+  assert.deepEqual(readyFor(sums).map((each) => each.id), ['tenner', 'twig', 'disco', 'petal']);
   assert.equal(sums.ask('math.multiply'), null);
   for (let asked = 0; asked < 50; asked += 1) {
     assert.equal(questionFrom(critterCalled('starry'), sums).skill, 'math.add');
@@ -233,12 +261,12 @@ test('with nothing to ask there is no question, and nothing throws', () => {
 });
 
 test('a trail’s rules are the usual ones until a grown-up changes them', () => {
-  const usual = { critters: 3, cheers: 5, stars: 3, toBefriend: 3, seconds: 20, faceOffs: 'sometimes' };
+  const usual = { critters: 3, cheers: 5, stars: 3, toBefriend: 3, seconds: 20, faceOffs: 'on its last trail' };
 
   assert.deepEqual(rulesFrom(undefined), usual);
   assert.deepEqual(
-    rulesFrom({ 'critters-a-trail': 6, 'cheers-a-critter': 10, 'courage-stars': 5, 'seconds-an-answer': 45, 'face-offs': 'always' }),
-    { ...usual, critters: 6, cheers: 10, stars: 5, seconds: 45, faceOffs: 'always' },
+    rulesFrom({ 'critters-a-trail': 6, 'cheers-a-critter': 10, 'courage-stars': 5, 'seconds-an-answer': 45, 'face-offs': 'never' }),
+    { ...usual, critters: 6, cheers: 10, stars: 5, seconds: 45, faceOffs: 'never' },
   );
 });
 
@@ -304,4 +332,16 @@ test('taking the last kind off, or picking them all, is everything again', () =>
   assert.deepEqual(pressKind(['math.add'], 'math.add', all), []);
   assert.deepEqual(pressKind(['math.add'], 'math.subtract', all), []);
   assert.deepEqual(pressKind(['math.count'], 'math.add', all), ['math.add']);
+});
+
+test('every kind of critter has a canvas of its own for its battle', () => {
+  assert.deepEqual([...CANVASED].sort(), [...KINDS].sort());
+  for (const kind of KINDS) {
+    const { light, strewn } = canvasOf(kind);
+    assert.match(light, /^#[0-9a-f]{6}$/);
+    assert.ok(strewn.length >= 1);
+    for (const thing of strewn) assert.doesNotMatch(thing, /undefined|NaN/);
+    assert.doesNotMatch(arena(kind), /undefined|NaN/);
+  }
+  assert.doesNotMatch(arena('dragon'), /undefined/);
 });

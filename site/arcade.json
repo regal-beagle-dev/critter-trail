@@ -9,9 +9,9 @@
     { "key": "seconds-an-answer", "name": "Seconds to answer, when the clock is on", "min": 5, "max": 60, "default": 20 },
     {
       "key": "face-offs",
-      "name": "Meeting a critter face to face",
-      "choices": ["sometimes", "always", "never"],
-      "default": "sometimes"
+      "name": "The battle to capture a critter",
+      "choices": ["on its last trail", "never"],
+      "default": "on its last trail"
     }
   ]
 }

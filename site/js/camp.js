@@ -79,5 +79,9 @@ export function bringToFire(camp, id, ids, toBefriend = TRAILS_TO_BEFRIEND) {
   return { ...camp, byFire: [...there, id].slice(-BY_THE_FIRE) };
 }
 
+/** Of `ids`, the critters that cheering up on one more trail would make friends. */
+export const nearlyFriends = (camp, ids, toBefriend = TRAILS_TO_BEFRIEND) =>
+  ids.filter((id) => (camp.critters[id]?.cheered ?? 0) === toBefriend - 1);
+
 /** The camp with the next tent pitched. */
 export const nextTent = (camp) => ({ ...camp, tent: TENTS[(TENTS.indexOf(camp.tent) + 1) % TENTS.length] });

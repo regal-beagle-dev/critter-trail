@@ -10,7 +10,7 @@ const cheerUp = (trail) => {
 };
 
 test('a trail is three critters, five cheers each and three courage stars', () => {
-  assert.deepEqual(USUAL, { critters: 3, cheers: 5, stars: 3, faceOffs: 'sometimes' });
+  assert.deepEqual(USUAL, { critters: 3, cheers: 5, stars: 3, faceOffs: 'on its last trail' });
   const trail = new Trail(CRITTERS);
 
   assert.equal(trail.length, 3);
@@ -151,26 +151,44 @@ test('a grown-up can give more courage, or less', () => {
   assert.equal(careful.over, true);
 });
 
-test('a trail opens side by side and ends face to face, with a coin tossed for those between', () => {
-  assert.deepEqual(formations(4, 'sometimes', () => 0.1), ['side', 'face', 'face', 'face']);
-  assert.deepEqual(formations(4, 'sometimes', () => 0.9), ['side', 'side', 'side', 'face']);
-  assert.deepEqual(formations(1, 'sometimes'), ['face']);
-  assert.deepEqual(formations(0, 'sometimes'), []);
+test('a critter is met face to face only when cheering it up would make it a friend', () => {
+  const met = [dotty, tenner, starry];
+
+  assert.deepEqual(formations(met), ['side', 'side', 'side']);
+  assert.deepEqual(formations(met, ['tenner']), ['side', 'face', 'side']);
+  assert.deepEqual(formations(met, ['dotty', 'starry']), ['face', 'side', 'face']);
+  assert.deepEqual(formations([], ['dotty']), []);
 });
 
-test('a grown-up can have every critter met face to face, or none', () => {
-  assert.deepEqual(formations(3, 'always'), ['face', 'face', 'face']);
-  assert.deepEqual(formations(3, 'never'), ['side', 'side', 'side']);
+test('met twice on one trail, it is face to face the first time only', () => {
+  assert.deepEqual(formations([dotty, tenner, dotty], ['dotty']), ['face', 'side', 'side']);
+});
+
+test('a grown-up can have no critter met face to face', () => {
+  assert.deepEqual(formations([dotty, tenner], ['dotty', 'tenner'], 'never'), ['side', 'side']);
 });
 
 test('how a critter is met follows the hero along the trail', () => {
-  const trail = new Trail(CRITTERS, { faceOffs: 'sometimes' }, () => 0.9);
+  const trail = new Trail([dotty], { critters: 2 }, ['dotty']);
 
+  assert.equal(trail.formation, 'face');
+  cheerUp(trail);
   assert.equal(trail.formation, 'side');
   cheerUp(trail);
-  cheerUp(trail);
-  assert.equal(trail.formation, 'face');
-  cheerUp(trail);
   assert.equal(trail.won, true);
-  assert.equal(trail.formation, 'face');
+  assert.equal(trail.formation, 'side');
+});
+
+test('face to face a fast answer earns nothing extra', () => {
+  const trail = new Trail([dotty], { critters: 2, cheers: 4 }, ['dotty']);
+
+  assert.equal(trail.right(true), 1);
+  assert.equal(trail.right(true), 1);
+  assert.equal(trail.tally.fast, 0);
+  assert.equal(trail.score, 200);
+
+  cheerUp(trail);
+  // The same critter again, side by side, and fast counts as it always did.
+  assert.equal(trail.right(true), 2);
+  assert.equal(trail.tally.fast, 1);
 });

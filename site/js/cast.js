@@ -70,6 +70,12 @@ export const CRITTERS = [
     skill: 'math.divide',
     narrow: { tables: [7, 8, 9, 11, 12] },
   },
+  { id: 'button', name: 'Button', kind: 'mushroom', loves: 'counting', skill: 'math.count' },
+  { id: 'luna', name: 'Luna', kind: 'moon', loves: 'counting', skill: 'math.count' },
+  { id: 'disco', name: 'Disco', kind: 'snail', loves: 'adding', skill: 'math.add' },
+  { id: 'petal', name: 'Petal', kind: 'sunflower', loves: 'adding', skill: 'math.add' },
+  { id: 'flurry', name: 'Flurry', kind: 'snowman', loves: 'taking away', skill: 'math.subtract' },
+  { id: 'echo', name: 'Echo', kind: 'bat', loves: 'taking away', skill: 'math.subtract' },
 ];
 
 export const critterCalled = (id) => CRITTERS.find((each) => each.id === id);
