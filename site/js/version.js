@@ -1,2 +1,2 @@
 // The release this is. Merging to main publishes it, once, under this name.
-export const VERSION = 'v1.3.1';
+export const VERSION = 'v1.3.2';
