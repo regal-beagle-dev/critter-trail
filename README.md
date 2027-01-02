@@ -128,9 +128,17 @@ smaller, and that no name on the page means two things.
 ## Run it
 
 ```sh
-python3 -m http.server -d site 8080
+python3 -m http.server -d site 8080   # by itself, with no arcade
+node dev/serve.mjs                    # with a stand-in arcade, at /play/critter-trail/
 npm test
 ```
+
+By itself the game has no players to pick from, a stand-in hero, and a camp that lasts
+until the page is shut. `dev/serve.mjs` serves it the way the arcade does, with
+`dev/jamma.js` in place of the arcade's script: four made-up players, a camp kept in the
+browser, and what a grown-up set read from the address, such as `?skills=count&clock=off`.
+`node dev/kit.mjs` builds the arcade's moving figures for it out of the lobby repository
+checked out beside this one. None of `dev/` is in the image.
 
 ## Release it
 
